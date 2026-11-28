@@ -121,6 +121,8 @@ public class MainActivity extends AppCompatActivity {
     protected Runnable editInputControlsCallback;
     protected TouchpadView touchpadView;
     protected WinHandler winHandler;
+    protected float globalCursorSpeed = 1.0f;
+    protected LorieView xServer;
 
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -1580,7 +1582,9 @@ private void showPreferencesInDrawer() {
         frm.addView(inputControlsView);
         inputControlsManager = new InputControlsManager(this);
        // String shortcutPath = getIntent().getStringExtra("shortcut_path");
-       // container = new Container(0);
-        
+       // container = new Container(0);        
+    }
+    public boolean isActivityValid() {
+        return !isFinishing() && !isDestroyed();
     }
 }
