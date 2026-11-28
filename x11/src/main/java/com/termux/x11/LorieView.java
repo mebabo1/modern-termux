@@ -55,6 +55,7 @@ import com.termux.x11.controller.winhandler.WinHandler;
 import com.termux.x11.controller.xserver.Keyboard;
 import com.termux.x11.controller.xserver.Pointer;
 import com.termux.x11.controller.xserver.XKeycode;
+import com.termux.x11.controller.xserver.InputDeviceManager;
 
 @Keep @SuppressLint("WrongConstant")
 @SuppressWarnings("deprecation")
