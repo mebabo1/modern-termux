@@ -92,9 +92,11 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
+import android.content.SharedPreferences;
 import android.widget.Spinner;
 import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
+import android.preference.PreferenceManager;
 
 import com.termux.x11.controller.InputControllerActivity;
 import com.termux.x11.controller.inputcontrols.InputControlsManager;
@@ -1586,5 +1588,8 @@ private void showPreferencesInDrawer() {
     }
     public boolean isActivityValid() {
         return !isFinishing() && !isDestroyed();
+    }
+    public WinHandler getWinHandler() {
+        return winHandler;
     }
 }
