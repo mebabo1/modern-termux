@@ -886,12 +886,20 @@ public boolean onGenericMotionEvent(MotionEvent event) {
     return super.onGenericMotionEvent(event);
 }
 
-    public void injectPointerButtonPress(Pointer.Button buttonCode) {
-        pointer.setButton(buttonCode, true);
+    public void injectPointerMove(int x, int y) {
+        pointer.moveTo(x, y);
     }
 
     public void injectPointerMoveDelta(int dx, int dy) {
         pointer.moveDelta(dx, dy);
+    }
+
+    public void injectPointerButtonPress(Pointer.Button buttonCode) {
+        pointer.setButton(buttonCode, true);
+    }
+
+    public void injectPointerButtonRelease(Pointer.Button buttonCode) {
+         pointer.setButton(buttonCode, false);
     }
 
     public void injectKeyPress(XKeycode xKeycode) {
@@ -902,11 +910,12 @@ public boolean onGenericMotionEvent(MotionEvent event) {
         keyboard.setKeyPress(xKeycode.id, keysym);
     }
 
-    public void setWinHandler(WinHandler handler) {
-        this.winHandler = handler;
+    public void injectKeyRelease(XKeycode xKeycode) {
+        keyboard.setKeyRelease(xKeycode.id);
     }
 
-    public WinHandler getWinHandler() {
-        return winHandler;
+    public void injectText(String text) {
+        if (text.isEmpty()) return;
+        sendTextEvent(text.getBytes());
     }
 }
