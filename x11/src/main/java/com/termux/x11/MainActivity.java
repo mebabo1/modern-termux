@@ -1504,6 +1504,7 @@ private void showPreferencesInDrawer() {
 
     public interface TermuxActivityListener {
         void openSoftwareKeyboard();
+        void opencontroller();
         void onExitApp();
     }
 
@@ -1512,16 +1513,17 @@ private void showPreferencesInDrawer() {
 
             @Override
             public void openSoftwareKeyboard() {
-                // Toggle keyboard visibility
                 toggleKeyboardVisibility();
             }
 
             @Override
+            public void opencontroller() {
+                showInputControlsDialog();
+            }
+
+            @Override
             public void onExitApp() {
-                // Exit the app
-                // System.exit(0);
                 finish();
-                // finishAffinity();
             }
         };
     }
@@ -1583,7 +1585,7 @@ private void showPreferencesInDrawer() {
                     if (host.drawerLayout != null) {
                         host.drawerLayout.closeDrawer(GravityCompat.START);
                     }
-                    host.showInputControlsDialog();
+                    listener.opencontroller();
                     return true;
 
                 case "exit":
