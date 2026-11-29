@@ -440,6 +440,7 @@ public class MainActivity extends AppCompatActivity {
         onPreferencesChanged("");
 
         toggleExtraKeys(false, false);
+        setupInputController();
 
         initStylusAuxButtons();
         initMouseAuxButtons();
