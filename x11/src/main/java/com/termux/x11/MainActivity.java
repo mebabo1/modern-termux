@@ -1386,102 +1386,6 @@ private void showPreferencesInDrawer() {
     }
 
     //add
-    public interface TermuxActivityListener {
-        void openSoftwareKeyboard();
-        void onExitApp();
-    }
-
-    public void setupTermuxActivityListener() {
-        this.termuxActivityListener = new TermuxActivityListener() {
-
-            @Override
-            public void openSoftwareKeyboard() {
-                // Toggle keyboard visibility
-                toggleKeyboardVisibility();
-            }
-
-            @Override
-            public void onExitApp() {
-                // Exit the app
-                // System.exit(0);
-                finish();
-                // finishAffinity();
-            }
-        };
-    }
-
-    public TermuxActivityListener getTermuxActivityListener() {
-        return termuxActivityListener;
-    }
-
-    private static native void nativeSetLaunchWindowingModeFreeform(Object activityOptions);
-
-    static {
-        System.loadLibrary("Xlorie");
-    }
-
-    public static class MainActivityTagged extends MainActivity {
-    }
-
-    //Custom code
-    public static class DrawerPreferenceFragment extends PreferenceFragmentCompat
-            implements Preference.OnPreferenceClickListener {
-
-        @Override
-        public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-            setPreferencesFromResource(R.xml.drawer_preferences, rootKey);
-
-            // Set listeners for all preferences
-            PreferenceScreen screen = getPreferenceScreen();
-            for (int i = 0; i < screen.getPreferenceCount(); i++) {
-                Preference p = screen.getPreference(i);
-                if (p instanceof PreferenceCategory) {
-                    PreferenceCategory category = (PreferenceCategory) p;
-                    for (int j = 0; j < category.getPreferenceCount(); j++) {
-                        Preference child = category.getPreference(j);
-                        child.setOnPreferenceClickListener(this);
-                    }
-                } else {
-                    p.setOnPreferenceClickListener(this);
-                }
-            }
-        }
-
-        @Override
-        public boolean onPreferenceClick(Preference preference) {
-            String key = preference.getKey();
-            if (key == null) return false;
-
-            MainActivity host = (MainActivity) requireActivity();
-            TermuxActivityListener listener = host.getTermuxActivityListener();
-
-            switch (key) {
-                case "open_keyboard":
-                    if (host.drawerLayout != null) {
-                        host.drawerLayout.closeDrawer(GravityCompat.START);
-                    }
-                    listener.openSoftwareKeyboard();
-                    return true;
-
-                case "select_controller":
-                    if (host.drawerLayout != null) {
-                        host.drawerLayout.closeDrawer(GravityCompat.START);
-                    }
-                    host.showInputControlsDialog();
-                    return true;
-
-                case "exit":
-                    listener.onExitApp();
-                    return true;
-            }
-            return false;
-        }
-
-        @Override
-        public boolean onPreferenceTreeClick(@NonNull Preference preference) {
-            return onPreferenceClick(preference);
-        }
-    }
     public void showInputControlsDialog() {
         if (inputControlsView != null) {
             inputControlsView.setVisibility(View.VISIBLE);
@@ -1596,5 +1500,102 @@ private void showPreferencesInDrawer() {
     }
     public InputControlsView getInputControlsView() {
         return inputControlsView;
+    }
+
+    public interface TermuxActivityListener {
+        void openSoftwareKeyboard();
+        void onExitApp();
+    }
+
+    public void setupTermuxActivityListener() {
+        this.termuxActivityListener = new TermuxActivityListener() {
+
+            @Override
+            public void openSoftwareKeyboard() {
+                // Toggle keyboard visibility
+                toggleKeyboardVisibility();
+            }
+
+            @Override
+            public void onExitApp() {
+                // Exit the app
+                // System.exit(0);
+                finish();
+                // finishAffinity();
+            }
+        };
+    }
+
+    public TermuxActivityListener getTermuxActivityListener() {
+        return termuxActivityListener;
+    }
+
+    private static native void nativeSetLaunchWindowingModeFreeform(Object activityOptions);
+
+    static {
+        System.loadLibrary("Xlorie");
+    }
+
+    public static class MainActivityTagged extends MainActivity {
+    }
+
+    //Custom code
+    public static class DrawerPreferenceFragment extends PreferenceFragmentCompat
+            implements Preference.OnPreferenceClickListener {
+
+        @Override
+        public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+            setPreferencesFromResource(R.xml.drawer_preferences, rootKey);
+
+            // Set listeners for all preferences
+            PreferenceScreen screen = getPreferenceScreen();
+            for (int i = 0; i < screen.getPreferenceCount(); i++) {
+                Preference p = screen.getPreference(i);
+                if (p instanceof PreferenceCategory) {
+                    PreferenceCategory category = (PreferenceCategory) p;
+                    for (int j = 0; j < category.getPreferenceCount(); j++) {
+                        Preference child = category.getPreference(j);
+                        child.setOnPreferenceClickListener(this);
+                    }
+                } else {
+                    p.setOnPreferenceClickListener(this);
+                }
+            }
+        }
+
+        @Override
+        public boolean onPreferenceClick(Preference preference) {
+            String key = preference.getKey();
+            if (key == null) return false;
+
+            MainActivity host = (MainActivity) requireActivity();
+            TermuxActivityListener listener = host.getTermuxActivityListener();
+
+            switch (key) {
+                case "open_keyboard":
+                    if (host.drawerLayout != null) {
+                        host.drawerLayout.closeDrawer(GravityCompat.START);
+                    }
+                    listener.openSoftwareKeyboard();
+                    return true;
+
+                case "select_controller":
+                    if (host.drawerLayout != null) {
+                        host.drawerLayout.closeDrawer(GravityCompat.START);
+                    }
+                    host.showInputControlsDialog();
+                    return true;
+
+                case "exit":
+                    listener.onExitApp();
+                    return true;
+            }
+            return false;
+        }
+
+        @Override
+        public boolean onPreferenceTreeClick(@NonNull Preference preference) {
+            return onPreferenceClick(preference);
+        }
     }
 }
