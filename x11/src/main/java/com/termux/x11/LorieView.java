@@ -51,6 +51,9 @@ import dalvik.annotation.optimization.CriticalNative;
 import dalvik.annotation.optimization.FastNative;
 
 //add
+import android.view.MotionEvent;
+import android.view.InputDevice;
+
 import com.termux.x11.controller.winhandler.WinHandler;
 import com.termux.x11.controller.xserver.Keyboard;
 import com.termux.x11.controller.xserver.Pointer;
