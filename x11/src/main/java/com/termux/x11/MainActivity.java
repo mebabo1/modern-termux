@@ -1593,4 +1593,7 @@ private void showPreferencesInDrawer() {
     public WinHandler getWinHandler() {
         return winHandler;
     }
+    public InputControlsView getInputControlsView() {
+        return inputControlsView;
+    }
 }
