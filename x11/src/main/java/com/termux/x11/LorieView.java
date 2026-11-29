@@ -894,6 +894,14 @@ public boolean onGenericMotionEvent(MotionEvent event) {
         pointer.moveDelta(dx, dy);
     }
 
+    public void injectKeyPress(XKeycode xKeycode) {
+        injectKeyPress(xKeycode, 0);
+    }
+
+    public void injectKeyPress(XKeycode xKeycode, int keysym) {
+        keyboard.setKeyPress(xKeycode.id, keysym);
+    }
+
     public void setWinHandler(WinHandler handler) {
         this.winHandler = handler;
     }
