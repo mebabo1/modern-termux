@@ -941,6 +941,14 @@ public boolean onGenericMotionEvent(MotionEvent event) {
         return MainActivity.getPrefs().fullscreen.get();
     }
 
+    public void setWinHandler(WinHandler handler) {
+        this.winHandler = handler;
+    }
+
+    public WinHandler getWinHandler() {
+        return winHandler;
+    }
+
     public void regenerate() {
         updateViewport();
     }
