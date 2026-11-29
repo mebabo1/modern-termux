@@ -1510,6 +1510,7 @@ private void showPreferencesInDrawer() {
 
         loadProfileSpinner.run();
 
+        final CheckBox cbEnableTouchScreen = dialog.findViewById(R.id.CBTouchScreen);
         final CheckBox cbShowTouchscreenControls = dialog.findViewById(R.id.CBShowTouchscreenControls);
         cbShowTouchscreenControls.setChecked(inputControlsView.isShowTouchscreenControls());
 
