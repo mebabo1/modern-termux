@@ -93,6 +93,7 @@ public class LorieView extends SurfaceView implements InputStub {
 //add
     public final Keyboard keyboard = Keyboard.createKeyboard(this);
     public final Pointer pointer = new Pointer(this);
+    public ScreenInfo screenInfo;
     public WinHandler winHandler;
     
     private final InputConnection mConnection = new BaseInputConnection(this, false) {
@@ -856,6 +857,24 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
 //add
+    private void init() {
+        getHolder().addCallback(mSurfaceCallback);
+        clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        nativeInit();
+        screenInfo = new ScreenInfo(this);
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+
+        setBackground(new ColorDrawable(Color.TRANSPARENT) {
+            public boolean isStateful() {
+                return true;
+            }
+            public boolean hasFocusStateSpecified() {
+                return true;
+            }
+        });
+    }
+
 @Override
 public boolean onGenericMotionEvent(MotionEvent event) {
     if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
