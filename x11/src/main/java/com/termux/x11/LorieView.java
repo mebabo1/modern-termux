@@ -939,7 +939,7 @@ public boolean onGenericMotionEvent(MotionEvent event) {
     }
 
     public boolean isFullscreen() {
-        return activity != activity.prefs.fullscreen.get();
+        return activity != null && activity.prefs != null && activity.prefs.fullscreen.get();
     }
 
     public void setWinHandler(WinHandler handler) {
