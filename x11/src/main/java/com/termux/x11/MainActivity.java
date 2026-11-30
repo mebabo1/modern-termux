@@ -451,6 +451,12 @@ public class MainActivity extends AppCompatActivity {
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0);
         }
 
+        winHandler = new WinHandler(this);
+        lorieView.setWinHandler(winHandler);
+        Executors.newSingleThreadExecutor().execute(() -> {
+            winHandler.start();
+        });
+
         findViewById(android.R.id.content).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> makeSureHelpersAreVisibleAndInScreenBounds());
     }
 
@@ -469,6 +475,7 @@ private void showPreferencesInDrawer() {
         Toast.makeText(this, "Failed to load preferences", Toast.LENGTH_SHORT).show();
     }
 }
+    //end
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -483,6 +490,7 @@ private void showPreferencesInDrawer() {
         if (mInputHandler != null)
             mInputHandler.onDestroy();
         instances.values().removeIf(ref -> ref.get() == this);
+        winHandler.stop();
         super.onDestroy();
     }
 
