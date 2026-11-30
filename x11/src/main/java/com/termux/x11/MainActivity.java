@@ -409,7 +409,6 @@ public class MainActivity extends AppCompatActivity {
         // call Termux fallback input        
         handledByInputHandler = mInputHandler.sendKeyEvent(e);
 
-        // Debug toast if needed
         return handledByWine || handledByX11 || handledByInputHandler;
         }
         //end
