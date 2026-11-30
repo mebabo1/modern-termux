@@ -63,7 +63,7 @@ public class TouchInputHandler {
     private static final float PAN_EDGE_FRACTION = 0.05f;
 
     public int mStylusInputHelperMode = 1; // 1 = Left Click, 2 Middle Click, 4 Right Click
-    public static int STYLUS_INPUT_HELPER_MODE = 1;
+    
     /** Used to set/store the selected input mode. */
     @SuppressWarnings("unused")
     @IntDef({InputMode.TRACKPAD, InputMode.SIMULATED_TOUCH, InputMode.TOUCH})
