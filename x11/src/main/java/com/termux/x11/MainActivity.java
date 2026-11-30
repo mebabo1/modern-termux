@@ -429,6 +429,21 @@ public class MainActivity extends AppCompatActivity {
         });
         lorieParent.setOnHoverListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
         lorieParent.setOnGenericMotionListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
+        lorieView.setOnGenericMotionListener((v, e) -> {
+            InputDevice device = e.getDevice();
+            if (device != null && !isIgnoredDevice(device) && isGamepadConnected()
+                    && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+                if (isWineRunning() && winHandler != null) {
+                    winHandler.onGenericMotionEvent(e);
+                }
+
+                if (inputControlsView != null) {
+                    inputControlsView.dispatchGenericMotionEvent(e);
+                }
+                return true;
+            }
+            return false;
+        });
         if (SDK_INT >= VERSION_CODES.O) {
             lorieView.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
             lorieParent.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
