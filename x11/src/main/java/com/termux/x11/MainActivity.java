@@ -98,6 +98,8 @@ import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
 import android.preference.PreferenceManager;
 
+import java.util.concurrent.Executors;
+
 import com.termux.x11.controller.InputControllerActivity;
 import com.termux.x11.controller.inputcontrols.InputControlsManager;
 import com.termux.x11.controller.inputcontrols.ControlsProfile;
