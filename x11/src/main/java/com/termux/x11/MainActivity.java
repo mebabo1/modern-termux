@@ -583,6 +583,7 @@ public class MainActivity extends AppCompatActivity {
 
         toggleExtraKeys(false, false);
         setupInputController();
+        checkConnectedControllers();
 
         initStylusAuxButtons();
         initMouseAuxButtons();
