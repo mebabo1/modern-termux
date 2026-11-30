@@ -503,7 +503,7 @@ public class MainActivity extends AppCompatActivity {
         }
         });
 
-            lorieView.setOnHoverListener(new View.OnHoverListener() {
+        lorieView.setOnHoverListener(new View.OnHoverListener() {
             @Override
             public boolean onHover(View v, MotionEvent event) {
                 if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
