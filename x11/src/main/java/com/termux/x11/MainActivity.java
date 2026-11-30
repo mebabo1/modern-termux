@@ -1836,6 +1836,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
                     return true;
 
                 case "exit":
+                    if (host.drawerLayout != null) {
+                        host.drawerLayout.closeDrawer(GravityCompat.START);
+                    }
                     listener.onExitApp();
                     return true;
             }
