@@ -53,6 +53,9 @@ import dalvik.annotation.optimization.FastNative;
 //add
 import android.view.MotionEvent;
 import android.view.InputDevice;
+import static android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+import static android.view.KeyEvent.KEYCODE_BACK;
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.termux.x11.controller.winhandler.WinHandler;
 import com.termux.x11.controller.xserver.Keyboard;
