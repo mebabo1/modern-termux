@@ -475,6 +475,16 @@ private void showPreferencesInDrawer() {
         Toast.makeText(this, "Failed to load preferences", Toast.LENGTH_SHORT).show();
     }
 }
+
+public boolean isWineRunning() {
+    try {
+        // Fully qualify java.lang.Process to avoid conflict with android.os.Process
+        java.lang.Process process = Runtime.getRuntime().exec("pgrep -f winhandler.exe");
+        return process.waitFor() == 0;
+    } catch (Exception e) {
+        return false;
+    }
+}
     //end
 
     @Override
