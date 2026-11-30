@@ -434,16 +434,15 @@ public class MainActivity extends AppCompatActivity {
 
         lorieParent.setOnGenericMotionListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
         lorieView.setOnGenericMotionListener((v, e) -> {
-            InputDevice device = e.getDevice();
-            if (device != null && !isIgnoredDevice(device) && isGamepadConnected()
-                    && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
-                if (isWineRunning() && winHandler != null) {
+            if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+                // Send to Wine if running
+                if (isWineRunning()) {
                     winHandler.onGenericMotionEvent(e);
                 }
-
-                if (inputControlsView != null) {
-                    inputControlsView.dispatchGenericMotionEvent(e);
-                }
+        
+                // Always send to X11
+                boolean handledByX11 = inputControlsView.dispatchGenericMotionEvent(e);
+        
                 return true;
             }
             return false;
