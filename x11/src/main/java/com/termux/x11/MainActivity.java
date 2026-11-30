@@ -376,8 +376,43 @@ public class MainActivity extends AppCompatActivity {
 
         mInputHandler = new TouchInputHandler(this, new InputEventSender(this, lorieView));
         mLorieKeyListener = (v, k, e) -> {
+           //add
+           if (e.getDevice() == null) {
+            return mInputHandler.sendKeyEvent(e);
+            }       
+             if (k == KEYCODE_BACK) {
+                if (softKeyboardShown) {
+                  if (e.getAction() == ACTION_UP) {
+                    closeSoftKeyboard();
+                  }           
+                   return false;
+                }           
+             }
+            //end
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
+
+            // add gamepad and touch 
+        if (!isIgnoredDevice(dev) && isGamepadConnected()) {
+            InputDevice device = e.getDevice();
+
+            boolean handledByWine = false;
+            boolean handledByX11 = false;
+            boolean handledByInputHandler = false;
+
+            if (isWineRunning()) {
+                winHandler.onKeyEvent(e); // usually no return value
+                handledByWine = true;
+            }
+        // call X11
+        handledByX11 = inputControlsView.dispatchKeyEvent(e);
+        // call Termux fallback input        
+        handledByInputHandler = mInputHandler.sendKeyEvent(e);
+
+        // Debug toast if needed
+        return handledByWine || handledByX11 || handledByInputHandler;
+        }
+        //end
 
             // Do not steal dedicated buttons from a full external keyboard.
             if (useTermuxEKBarBehaviour && mExtraKeys != null && (dev == null || dev.isVirtual()))
