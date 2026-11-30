@@ -441,6 +441,7 @@ public class MainActivity extends AppCompatActivity {
                 return false;
             }
         });
+
         lorieParent.setOnGenericMotionListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
         lorieView.setOnGenericMotionListener((v, e) -> {
             InputDevice device = e.getDevice();
@@ -457,6 +458,7 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+
         if (SDK_INT >= VERSION_CODES.O) {
             lorieView.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
             lorieParent.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
