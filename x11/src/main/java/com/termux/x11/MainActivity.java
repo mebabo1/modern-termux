@@ -428,6 +428,19 @@ public class MainActivity extends AppCompatActivity {
             return mInputHandler.handleTouchEvent(lorieParent, lorieView, e);
         });
         lorieParent.setOnHoverListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
+        lorieView.setOnHoverListener(new View.OnHoverListener() {
+            @Override
+            public boolean onHover(View v, MotionEvent event) {
+                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    return false;
+                }
+            
+                if (mInputHandler != null) {
+                    return mInputHandler.handleTouchEvent(v, v, event);
+                }
+                return false;
+            }
+        });
         lorieParent.setOnGenericMotionListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
         lorieView.setOnGenericMotionListener((v, e) -> {
             InputDevice device = e.getDevice();
@@ -501,20 +514,6 @@ public class MainActivity extends AppCompatActivity {
             
             return false;
         }
-        });
-
-        lorieView.setOnHoverListener(new View.OnHoverListener() {
-            @Override
-            public boolean onHover(View v, MotionEvent event) {
-                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                    return false;
-                }
-            
-                if (mInputHandler != null) {
-                    return mInputHandler.handleTouchEvent(v, v, event);
-                }
-                return false;
-            }
         });
 
 //end
