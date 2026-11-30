@@ -378,19 +378,7 @@ public class MainActivity extends AppCompatActivity {
 
         mInputHandler = new TouchInputHandler(this, new InputEventSender(this, lorieView));
         mLorieKeyListener = (v, k, e) -> {
-           /*
-           if (e.getDevice() == null) {
-            return mInputHandler.sendKeyEvent(e);
-            }       
-             if (k == KEYCODE_BACK) {
-                if (softKeyboardShown) {
-                  if (e.getAction() == ACTION_UP) {
-                    closeSoftKeyboard();
-                  }           
-                   return false;
-                }           
-             }
-            */
+
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
 
