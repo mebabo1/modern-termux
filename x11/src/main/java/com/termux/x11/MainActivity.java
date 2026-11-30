@@ -502,6 +502,33 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
         });
+
+            lorieView.setOnHoverListener(new View.OnHoverListener() {
+            @Override
+            public boolean onHover(View v, MotionEvent event) {
+                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    return false;
+                }
+            
+                if (mInputHandler != null) {
+                    return mInputHandler.handleTouchEvent(v, v, event);
+                }
+                return false;
+            }
+        });
+
+        lorieView.setOnGenericMotionListener((v, e) -> {
+            if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+
+                if (isWineRunning()) {
+                    winHandler.onGenericMotionEvent(e);
+                }
+                boolean handledByX11 = inputControlsView.dispatchGenericMotionEvent(e);
+        
+                return true;
+            }
+            return false;
+        });
 //end
         displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         orientationListener = new OrientationEventListener(this) {
