@@ -327,7 +327,7 @@ public class LorieView extends SurfaceView implements InputStub {
             LorieView.this.surfaceChanged(mNativeContext, null);
         }
     };
-
+/*
     public LorieView(Context context, AttributeSet attrs) { super(context, attrs); }
 
     {
@@ -335,6 +335,30 @@ public class LorieView extends SurfaceView implements InputStub {
         clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         mNativeContext = nativeInit();
 
+        setFocusable(true);
+        setFocusableInTouchMode(true);
+
+        setBackground(new ColorDrawable(Color.TRANSPARENT) {
+            public boolean isStateful() {
+                return true;
+            }
+            public boolean hasFocusStateSpecified() {
+                return true;
+            }
+        });
+    }
+*/
+    public LorieView(Context context) { super(context); init(); }
+    public LorieView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
+    public LorieView(Context context, AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); init(); }
+    @SuppressWarnings("unused")
+    public LorieView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) { super(context, attrs, defStyleAttr, defStyleRes); init(); }
+
+    private void init() {
+        getHolder().addCallback(mSurfaceCallback);
+        clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        mNativeContext = nativeInit();
+        screenInfo = new ScreenInfo(this);
         setFocusable(true);
         setFocusableInTouchMode(true);
 
@@ -857,24 +881,6 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
 //add
-    private void init() {
-        getHolder().addCallback(mSurfaceCallback);
-        clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-        nativeInit();
-        screenInfo = new ScreenInfo(this);
-        setFocusable(true);
-        setFocusableInTouchMode(true);
-
-        setBackground(new ColorDrawable(Color.TRANSPARENT) {
-            public boolean isStateful() {
-                return true;
-            }
-            public boolean hasFocusStateSpecified() {
-                return true;
-            }
-        });
-    }
-
 @Override
 public boolean onGenericMotionEvent(MotionEvent event) {
     if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
