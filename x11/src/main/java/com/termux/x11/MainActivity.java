@@ -418,36 +418,7 @@ public class MainActivity extends AppCompatActivity {
             return mInputHandler.handleTouchEvent(lorieParent, lorieView, e);
         });
         lorieParent.setOnHoverListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
-        lorieView.setOnHoverListener(new View.OnHoverListener() {
-            @Override
-            public boolean onHover(View v, MotionEvent event) {
-                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                    return false;
-                }
-            
-                if (mInputHandler != null) {
-                    return mInputHandler.handleTouchEvent(v, v, event);
-                }
-                return false;
-            }
-        });
-
         lorieParent.setOnGenericMotionListener((v, e) -> mInputHandler.handleTouchEvent(lorieParent, lorieView, e));
-        lorieView.setOnGenericMotionListener((v, e) -> {
-            if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
-                // Send to Wine if running
-                if (isWineRunning()) {
-                    winHandler.onGenericMotionEvent(e);
-                }
-        
-                // Always send to X11
-                boolean handledByX11 = inputControlsView.dispatchGenericMotionEvent(e);
-        
-                return true;
-            }
-            return false;
-        });
-
         if (SDK_INT >= VERSION_CODES.O) {
             lorieView.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
             lorieParent.setOnCapturedPointerListener((v, e) -> mInputHandler.handleTouchEvent(lorieView, lorieView, e));
@@ -456,7 +427,36 @@ public class MainActivity extends AppCompatActivity {
 
         lorieView.setCallback((screenWidth, screenHeight, inputTransform) ->
                 mInputHandler.handleInputTransformChanged(screenWidth, screenHeight, inputTransform));
+
+        displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+        orientationListener = new OrientationEventListener(this) {
+            @Override public void onOrientationChanged(int orientation) {
+                setTerminalToolbarViewLayout();
+            }
+        };
+        frm.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            String savedPos;
+            int savedRotation;
+
+            @Override
+            public void onGlobalLayout() {
+                Display d = frm.getDisplay();
+                String pos = prefs.ekbarPosition.get();
+                if ((d != null && savedRotation != d.getRotation()) || !Objects.equals(savedPos, pos)) {
+                    savedRotation = d == null ? 0 : d.getRotation();
+                    savedPos = pos;
+                    setTerminalToolbarViewLayout();
+                }
+            }
+        });
+
 //add
+        lorieView.setOnTouchListener(null);
+        lorieParent.setOnTouchListener(null);
+        if (frm != null) {
+            frm.setOnTouchListener(null);
+        }
+
         frm.setOnTouchListener(new View.OnTouchListener() {
         @Override
         public boolean onTouch(View v, MotionEvent event) {
@@ -532,28 +532,35 @@ public class MainActivity extends AppCompatActivity {
         }
         });
 
-//end
-        displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        orientationListener = new OrientationEventListener(this) {
-            @Override public void onOrientationChanged(int orientation) {
-                setTerminalToolbarViewLayout();
-            }
-        };
-        frm.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            String savedPos;
-            int savedRotation;
-
+        lorieView.setOnHoverListener(new View.OnHoverListener() {
             @Override
-            public void onGlobalLayout() {
-                Display d = frm.getDisplay();
-                String pos = prefs.ekbarPosition.get();
-                if ((d != null && savedRotation != d.getRotation()) || !Objects.equals(savedPos, pos)) {
-                    savedRotation = d == null ? 0 : d.getRotation();
-                    savedPos = pos;
-                    setTerminalToolbarViewLayout();
+            public boolean onHover(View v, MotionEvent event) {
+                if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    return false;
                 }
+            
+                if (mInputHandler != null) {
+                    return mInputHandler.handleTouchEvent(v, v, event);
+                }
+                return false;
             }
         });
+
+        lorieView.setOnGenericMotionListener((v, e) -> {
+            if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+                // Send to Wine if running
+                if (isWineRunning()) {
+                    winHandler.onGenericMotionEvent(e);
+                }
+        
+                // Always send to X11
+                boolean handledByX11 = inputControlsView.dispatchGenericMotionEvent(e);
+        
+                return true;
+            }
+            return false;
+        });
+//end
 
         ImeHeightProvider.assistActivity(this);
 
