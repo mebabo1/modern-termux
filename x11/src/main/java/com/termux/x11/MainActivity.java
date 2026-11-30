@@ -116,7 +116,8 @@ public class MainActivity extends AppCompatActivity {
 
     public static Handler handler = new Handler();
     private final Runnable connectRetry = this::tryConnect;
-    //FrameLayout frm;
+//add
+    FrameLayout frm;
     private DrawerLayout drawerLayout;
     protected InputControlsManager inputControlsManager;
     protected InputControlsView inputControlsView;
@@ -128,7 +129,7 @@ public class MainActivity extends AppCompatActivity {
     protected float globalCursorSpeed = 1.0f;
     protected LorieView xServer;
     public static final int OPEN_FILE_REQUEST_CODE = 102;
-
+//end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
     public TermuxX11ExtraKeys mExtraKeys;
