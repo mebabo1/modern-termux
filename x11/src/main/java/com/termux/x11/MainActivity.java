@@ -517,18 +517,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        lorieView.setOnGenericMotionListener((v, e) -> {
-            if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
-
-                if (isWineRunning()) {
-                    winHandler.onGenericMotionEvent(e);
-                }
-                boolean handledByX11 = inputControlsView.dispatchGenericMotionEvent(e);
-        
-                return true;
-            }
-            return false;
-        });
 //end
         displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         orientationListener = new OrientationEventListener(this) {
