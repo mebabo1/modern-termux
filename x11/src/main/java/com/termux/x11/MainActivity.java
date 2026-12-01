@@ -117,7 +117,6 @@ public class MainActivity extends AppCompatActivity {
     public static Handler handler = new Handler();
     private final Runnable connectRetry = this::tryConnect;
 //add
-    FrameLayout frm;
     private DrawerLayout drawerLayout;
     protected InputControlsManager inputControlsManager;
     protected InputControlsView inputControlsView;
