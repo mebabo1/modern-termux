@@ -86,6 +86,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 //add
+
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.preference.Preference;
@@ -97,6 +98,7 @@ import android.widget.Spinner;
 import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
 import android.preference.PreferenceManager;
+import android.view.inputmethod.InputMethodManager;
 
 import java.util.concurrent.Executors;
 
@@ -128,6 +130,7 @@ public class MainActivity extends AppCompatActivity {
     protected float globalCursorSpeed = 1.0f;
     protected LorieView xServer;
     public static final int OPEN_FILE_REQUEST_CODE = 102;
+    static InputMethodManager inputMethodManager;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -572,7 +575,9 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
-//end
+
+        inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        //end
 
         ImeHeightProvider.assistActivity(this);
 
