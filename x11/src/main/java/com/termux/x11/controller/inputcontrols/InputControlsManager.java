@@ -2,16 +2,14 @@ package com.termux.x11.controller.inputcontrols;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.media.MediaScannerConnection;
 import android.os.Environment;
 import android.util.JsonReader;
 
 import androidx.preference.PreferenceManager;
-
-
-import com.termux.x11.controller.core.AppUtils;
-import com.termux.x11.controller.core.FileUtils;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -51,6 +49,16 @@ public class InputControlsManager {
         return profiles;
     }
 
+    private static int getVersionCode(Context context) {
+        try {
+            PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            return pInfo.versionCode;
+        }
+        catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
     private void copyAssetProfilesIfNeeded() {
         File profilesDir = InputControlsManager.getProfilesDir(context);
         if (FileUtils.isEmpty(profilesDir)) {
@@ -60,7 +68,7 @@ public class InputControlsManager {
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
 
-        int newVersion = AppUtils.getVersionCode(context);
+        int newVersion = getVersionCode(context);
         int oldVersion = preferences.getInt("inputcontrols_app_version", 0);
         if (oldVersion == newVersion) return;
         preferences.edit().putInt("inputcontrols_app_version", newVersion).apply();
@@ -186,7 +194,7 @@ public class InputControlsManager {
 
     public File exportProfile(ControlsProfile profile) {
         File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-        File destination = new File(downloadsDir, "Winlator/profiles/"+profile.getName()+".icp");
+        File destination = new File(downloadsDir, "Termux-X11/profiles/"+profile.getName()+".icp");
         FileUtils.copy(ControlsProfile.getProfileFile(context, profile.id), destination);
         MediaScannerConnection.scanFile(context, new String[]{destination.getAbsolutePath()}, null, null);
         return destination.isFile() ? destination : null;
@@ -206,7 +214,9 @@ public class InputControlsManager {
             int profileId = 0;
             String profileName = null;
             float cursorSpeed = Float.NaN;
+            boolean disableMouseInput = false;
             int fieldsRead = 0;
+            final byte numFieldsToBreak = 4;
 
             reader.beginObject();
             while (reader.hasNext()) {
@@ -221,11 +231,15 @@ public class InputControlsManager {
                     fieldsRead++;
                 }
                 else if (name.equals("cursorSpeed")) {
-                    cursorSpeed = (float) reader.nextDouble();
+                    cursorSpeed = (float)reader.nextDouble();
+                    fieldsRead++;
+                }
+                else if (name.equals("disableMouseInput")) {
+                    disableMouseInput = reader.nextBoolean();
                     fieldsRead++;
                 }
                 else {
-                    if (fieldsRead == 3) break;
+                    if (fieldsRead == numFieldsToBreak) break;
                     reader.skipValue();
                 }
             }
@@ -233,6 +247,7 @@ public class InputControlsManager {
             ControlsProfile profile = new ControlsProfile(context, profileId);
             profile.setName(profileName);
             profile.setCursorSpeed(cursorSpeed);
+            profile.setDisableMouseInput(disableMouseInput);
             return profile;
         }
         catch (IOException e) {
