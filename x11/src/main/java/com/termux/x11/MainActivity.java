@@ -98,7 +98,6 @@ import android.widget.Spinner;
 import android.widget.CheckBox;
 import android.widget.ArrayAdapter;
 import android.preference.PreferenceManager;
-import android.view.inputmethod.InputMethodManager;
 
 import java.util.concurrent.Executors;
 
@@ -130,7 +129,6 @@ public class MainActivity extends AppCompatActivity {
     protected float globalCursorSpeed = 1.0f;
     protected LorieView xServer;
     public static final int OPEN_FILE_REQUEST_CODE = 102;
-    static InputMethodManager inputMethodManager;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -383,16 +381,8 @@ public class MainActivity extends AppCompatActivity {
         mLorieKeyListener = (v, k, e) -> {
            //add
             if (e.getDevice() == null) {
-            return mInputHandler.sendKeyEvent(e);
+                return mInputHandler.sendKeyEvent(e);
             }
-             if (k == KEYCODE_BACK) {
-                if (softKeyboardShown) {
-                  if (e.getAction() == ACTION_UP) {
-                    closeSoftKeyboard();
-                  }           
-                   return false;
-                }
-             }
            //end
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
@@ -575,8 +565,6 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
-
-        inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         //end
 
         ImeHeightProvider.assistActivity(this);
@@ -615,15 +603,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // add
-    private static void closeSoftKeyboard() {
-        inputMethodManager.hideSoftInputFromWindow(getInstance().getWindow().getDecorView().getRootView().getWindowToken(), 0);
-        softKeyboardShown = false;
-    }
-
-    private static void openSoftKeyboard() {
-        inputMethodManager.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0);
-        softKeyboardShown = true;
-    }
  //////////// gamepad 
 private void checkConnectedControllers() {
     int[] deviceIds = InputDevice.getDeviceIds();
