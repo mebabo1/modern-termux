@@ -867,8 +867,8 @@ public class LorieView extends SurfaceView implements InputStub {
     public void sendLockKeysState(int state) { sendLockKeysState(mNativeContext, state); }
     @FastNative private native void sendLockKeysState(long ptr, int state);
 
-    public boolean sendKeyEvent(int scanCode, int keyCode, boolean keyDown) { return sendKeyEvent(mNativeContext, scanCode, keyCode, keyDown, 0); }
-    @FastNative private native boolean sendKeyEvent(long ptr, int scanCode, int keyCode, boolean keyDown, int a);
+    public boolean sendKeyEvent(int scanCode, int keyCode, boolean keyDown) { return sendKeyEvent(mNativeContext, scanCode, keyCode, keyDown); }
+    @FastNative private native boolean sendKeyEvent(long ptr, int scanCode, int keyCode, boolean keyDown);
 
     public void sendTextEvent(byte[] text) { sendTextEvent(mNativeContext, text); }
     @FastNative private native void sendTextEvent(long ptr, byte[] text);
