@@ -17,15 +17,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import com.termux.x11.MainActivity;
-import com.termux.x11.inputcontrols.Binding;
-import com.termux.x11.inputcontrols.ControlElement;
-import com.termux.x11.inputcontrols.ControlsProfile;
-import com.termux.x11.inputcontrols.ExternalController;
-import com.termux.x11.inputcontrols.ExternalControllerBinding;
-import com.termux.x11.inputcontrols.GamepadState;
-import com.termux.x11.inputcontrols.Mathf;
 import com.termux.x11.input.InputStub;
-
 import com.termux.x11.controller.inputcontrols.Binding;
 import com.termux.x11.controller.inputcontrols.ControlElement;
 import com.termux.x11.controller.inputcontrols.ControlsProfile;
