@@ -551,4 +551,65 @@ public class InputControlsView extends View {
         }
         return icons[id];
     }
+
+    public Bitmap getCustomIcon(String iconId) {
+        final File buttonIconFile = new File(getContext().getFilesDir().getPath() + "/home/.buttonIcons", iconId + ".png");
+        if (!buttonIconFile.exists()) {
+            return null;
+        }
+        return BitmapFactory.decodeFile(buttonIconFile.getPath());
+    }
+
+    public Bitmap clipBitmap(Bitmap bitmap, boolean isCircular) {
+        Bitmap clippedBitmap = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(clippedBitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        paint.setShader(shader);
+        if (isCircular) {
+            int centerX = bitmap.getWidth() / 2;
+            int centerY = bitmap.getHeight() / 2;
+            int radius = Math.min(centerX, centerY);
+            canvas.drawCircle(centerX, centerY, radius, paint);
+        } else {
+            RectF rect = new RectF(0, 0, bitmap.getWidth(), bitmap.getHeight());
+            canvas.drawRect(rect, paint);
+        }
+        return clippedBitmap;
+    }
+
+    public static Bitmap createShapeBitmap(float width, float height, int color, boolean isCircular) {
+        Bitmap bitmap = Bitmap.createBitmap((int) width, (int) height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+
+        if (isCircular) {
+            int radius = (int) (Math.min(width, height) / 2);
+            canvas.drawCircle(width / 2, height / 2, radius, paint);
+        } else {
+            RectF rect = new RectF(0, 0, width, height);
+            canvas.drawRect(rect, paint);
+        }
+        return bitmap;
+    }
+    
+   @Override
+public boolean dispatchKeyEvent(KeyEvent event) {
+    if (editMode || profile == null) return super.dispatchKeyEvent(event);
+
+    ExternalController controller = profile.getController(event.getDeviceId());
+    if (controller == null) return super.dispatchKeyEvent(event);
+
+    int keyCode = event.getKeyCode();
+    boolean isActionDown = event.getAction() == KeyEvent.ACTION_DOWN;
+
+    ExternalControllerBinding binding = controller.getControllerBinding(keyCode);
+    if (binding != null) {
+        handleInputEvent(binding.getBinding(), isActionDown);
+        return true; // ✅ Handled via profile-based binding
+    }
+
+    return super.dispatchKeyEvent(event);
+}   
 }
