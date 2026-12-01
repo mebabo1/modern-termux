@@ -1,4 +1,4 @@
-package com.termux.x11.widget;
+package com.termux.x11.controller.widget;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
