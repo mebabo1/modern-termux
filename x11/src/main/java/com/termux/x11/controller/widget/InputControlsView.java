@@ -512,12 +512,13 @@ public class InputControlsView extends View {
                 state.dpad[binding.ordinal() - Binding.GAMEPAD_DPAD_UP.ordinal()] = isActionDown;
             }
 
-                if (winHandler != null) {
+            if (winHandler != null) {
                 ExternalController controller = winHandler.getCurrentController();
                 if (controller != null) {
                     controller.state.copy(state);
                 }
                 winHandler.sendGamepadState();
+            }
         }
         else if (binding.isMouseMove()) {
             if (binding == Binding.MOUSE_MOVE_LEFT || binding == Binding.MOUSE_MOVE_RIGHT) {
