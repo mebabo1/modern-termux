@@ -114,10 +114,7 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable connectRetry = this::tryConnect;
 //add
     private DrawerLayout drawerLayout;
-    protected InputControlsManager inputControlsManager;
-    protected InputControlsView inputControlsView;
     protected TermuxActivityListener termuxActivityListener;
-    protected ControlsProfile profile;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
