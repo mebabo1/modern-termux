@@ -254,14 +254,8 @@ public class InputControlsView extends View {
         return paint;
     }
 
-    public ColorFilter getLightColorFilter() {
-        if (lightColorFilter == null) lightColorFilter = new PorterDuffColorFilter(0xffffffff, PorterDuff.Mode.SRC_IN);
-        return lightColorFilter;
-    }
-
-    public ColorFilter getDarkColorFilter() {
-        if (darkColorFilter == null) darkColorFilter = new PorterDuffColorFilter(0xff000000, PorterDuff.Mode.SRC_IN);
-        return darkColorFilter;
+    public ColorFilter getColorFilter() {
+        return colorFilter;
     }
 
     public int getMaxWidth() {
