@@ -1319,7 +1319,9 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
         densityDpi = newConfig.densityDpi;
         applyWindowSettings();
         handler.postDelayed(() -> {
-            getLorieView().regenerate();
+            if (getLorieView() != null) {
+                getLorieView().regenerate();
+            }
         }, 1000);
         setTerminalToolbarView();
     }
