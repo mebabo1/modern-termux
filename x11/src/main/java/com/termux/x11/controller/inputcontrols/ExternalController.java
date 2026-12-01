@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import androidx.annotation.Nullable;
+import androidx.core.math.MathUtils;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -25,11 +26,15 @@ public class ExternalController {
     public static final byte IDX_BUTTON_R3 = 9;
     public static final byte IDX_BUTTON_L2 = 10;
     public static final byte IDX_BUTTON_R2 = 11;
+    private static final float EPSILON = 1e-5f;
     private String name;
+    private short vendorId;
+    private short productId;
     private String id;
     private int deviceId = -1;
     private final ArrayList<ExternalControllerBinding> controllerBindings = new ArrayList<>();
-    public final GamepadState state = new GamepadState();
+    private final GamepadState state = new GamepadState();
+    private boolean processTriggerButtonOnMotionEvent = true;
 
     public String getName() {
         return name;
@@ -37,6 +42,22 @@ public class ExternalController {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public short getVendorId() {
+        return vendorId;
+    }
+
+    public void setVendorId(short vendorId) {
+        this.vendorId = vendorId;
+    }
+
+    public short getProductId() {
+        return productId;
+    }
+
+    public void setProductId(short productId) {
+        this.productId = productId;
     }
 
     public String getId() {
@@ -118,6 +139,10 @@ public class ExternalController {
         return obj instanceof ExternalController ? ((ExternalController)obj).id.equals(this.id) : super.equals(obj);
     }
 
+    public GamepadState getGamepadState() {
+        return state;
+    }
+
     private void processJoystickInput(MotionEvent event, int historyPos) {
         state.thumbLX = getCenteredAxis(event, MotionEvent.AXIS_X, historyPos);
         state.thumbLY = getCenteredAxis(event, MotionEvent.AXIS_Y, historyPos);
@@ -136,13 +161,13 @@ public class ExternalController {
     }
 
     private void processTriggerButton(MotionEvent event) {
-        state.setPressed(IDX_BUTTON_L2, event.getAxisValue(MotionEvent.AXIS_LTRIGGER) == 1.0f || event.getAxisValue(MotionEvent.AXIS_BRAKE) == 1.0f);
-        state.setPressed(IDX_BUTTON_R2, event.getAxisValue(MotionEvent.AXIS_RTRIGGER) == 1.0f || event.getAxisValue(MotionEvent.AXIS_GAS) == 1.0f);
+        state.triggerL = MathUtils.clamp(Math.max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE)) - EPSILON, 0.0f, 1.0f);
+        state.triggerR = MathUtils.clamp(Math.max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS)) - EPSILON, 0.0f, 1.0f);
     }
 
     public boolean updateStateFromMotionEvent(MotionEvent event) {
         if (isJoystickDevice(event)) {
-            processTriggerButton(event);
+            if (processTriggerButtonOnMotionEvent) processTriggerButton(event);
             int historySize = event.getHistorySize();
             for (int i = 0; i < historySize; i++) processJoystickInput(event, i);
             processJoystickInput(event, -1);
@@ -156,6 +181,7 @@ public class ExternalController {
         int keyCode = event.getKeyCode();
         int buttonIdx = getButtonIdxByKeyCode(keyCode);
         if (buttonIdx != -1) {
+            if (buttonIdx == IDX_BUTTON_L2 || buttonIdx == IDX_BUTTON_R2) processTriggerButtonOnMotionEvent = false;
             state.setPressed(buttonIdx, pressed);
             return true;
         }
@@ -186,6 +212,8 @@ public class ExternalController {
                 ExternalController controller = new ExternalController();
                 controller.setId(device.getDescriptor());
                 controller.setName(device.getName());
+                controller.setVendorId((short)device.getVendorId());
+                controller.setProductId((short)device.getProductId());
                 controllers.add(controller);
             }
         }
@@ -197,25 +225,47 @@ public class ExternalController {
         return null;
     }
 
-    public static ExternalController getController(int deviceId) {
+    public static void updateConnectedControllers(ArrayList<ExternalController> connectedControllers) {
         int[] deviceIds = InputDevice.getDeviceIds();
-        for (int i = deviceIds.length-1; i >= 0; i--) {
-            if (deviceIds[i] == deviceId || deviceId == 0) {
-                InputDevice device = InputDevice.getDevice(deviceIds[i]);
-                if (isGameController(device)) {
-                    ExternalController controller = new ExternalController();
-                    controller.setId(device.getDescriptor());
-                    controller.setName(device.getName());
-                    controller.deviceId = deviceIds[i];
-                    return controller;
+        for (int i = connectedControllers.size()-1; i >= 0; i--) {
+            ExternalController controller = connectedControllers.get(i);
+            boolean connected = false;
+            for (int deviceId : deviceIds) if (deviceId == controller.getDeviceId()) { connected = true; break; }
+            if (!connected) connectedControllers.remove(i);
+        }
+
+        for (int deviceId : deviceIds) {
+            boolean skip = false;
+            for (ExternalController controller : connectedControllers) {
+                if (controller.deviceId == deviceId) {
+                    skip = true;
+                    break;
                 }
             }
+            if (skip) continue;
+
+            InputDevice device = InputDevice.getDevice(deviceId);
+            if (isGameController(device)) {
+                ExternalController controller = new ExternalController();
+                controller.deviceId = deviceId;
+                controller.setId(device.getDescriptor());
+                controller.setName(device.getName());
+                controller.setVendorId((short)device.getVendorId());
+                controller.setProductId((short)device.getProductId());
+                connectedControllers.add(controller);
+            }
         }
-        return null;
     }
 
     public static boolean isGameController(InputDevice device) {
         if (device == null) return false;
+        String name = device.getName();
+        if (name != null) {
+            String lowerName = name.toLowerCase();
+            if (lowerName.contains("uinput-fpc") || lowerName.contains("goodix_fp") || lowerName.contains("uinput-")) {
+                return false;
+            }
+        }
         int sources = device.getSources();
         return !device.isVirtual() && ((sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
                (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK);
