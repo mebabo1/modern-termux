@@ -657,52 +657,6 @@ public boolean isWineRunning() {
         return false;
     }
 }
-
-@Override
-public boolean dispatchTouchEvent(MotionEvent ev) {
-    Log.d("MainActivity", "dispatchTouchEvent - Action: " + 
-          MotionEvent.actionToString(ev.getAction()));
-    
-    // Don't handle touches when drawer is open
-    if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-        return super.dispatchTouchEvent(ev);
-    }
-    
-    // If input controls are visible and have a profile, let them try to handle it first
-    if (inputControlsView != null && 
-        inputControlsView.getVisibility() == View.VISIBLE &&
-        inputControlsView.getProfile() != null) {
-        
-        // Check if touch is within input controls bounds
-        int[] location = new int[2];
-        inputControlsView.getLocationOnScreen(location);
-        
-        float x = ev.getRawX();
-        float y = ev.getRawY();
-        
-        if (x >= location[0] && x <= location[0] + inputControlsView.getWidth() &&
-            y >= location[1] && y <= location[1] + inputControlsView.getHeight()) {
-            
-            // Convert to view coordinates
-            float viewX = x - location[0];
-            float viewY = y - location[1];
-            
-            MotionEvent adjustedEvent = MotionEvent.obtain(ev);
-            adjustedEvent.setLocation(viewX, viewY);
-            
-            boolean handled = inputControlsView.handleTouchEvent(adjustedEvent);
-            adjustedEvent.recycle();
-            
-            if (handled) {
-                Log.d("MainActivity", "Input controls handled touch in dispatchTouchEvent");
-                return true;
-            }
-        }
-    }
-    
-    // If not handled by input controls, pass to normal touch handling
-    return super.dispatchTouchEvent(ev);
-}
     //end
 
     @Override
@@ -1667,15 +1621,6 @@ public void onBackPressed() {
     drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
             showPreferencesInDrawer();
             drawerLayout.openDrawer(GravityCompat.START);
-        // Double tap to exit optional 
-      /*  if (backPressedTime + 2000 > System.currentTimeMillis()) {
-            //super.onBackPressed();
-            finish();
-        } else {
-            Toast.makeText(this, "Press back 2 times to exit", Toast.LENGTH_SHORT).show();
-        }        
-        backPressedTime = System.currentTimeMillis();
-        */
     }
 }
 
@@ -1748,50 +1693,32 @@ public void onBackPressed() {
             dialog.show();
         }
     }
-    protected void showInputControls(ControlsProfile p) {
-        inputControlsView.setVisibility(View.VISIBLE);
-        inputControlsView.requestFocus();
-        inputControlsView.setProfile(p);
-        if (profile != null)
-            touchpadView.setSensitivity(profile.getCursorSpeed() * globalCursorSpeed);
-        touchpadView.setVisibility(View.VISIBLE);
-        inputControlsView.invalidate();
+    protected void showInputControls() {
+        mInputControlsView = new InputControlsView(this);
+        mInputControlsView.setVisibility(View.GONE);
+        ((ViewGroup) frm.getParent()).addView(mInputControlsView);
+        makeSureHelpersAreVisibleAndInScreenBounds();
+        showInputControls(prefs.showInputControls.get());
     }
 
-    public void hideInputControls() {
-        inputControlsView.setShowTouchscreenControls(true);
-        inputControlsView.setVisibility(View.GONE);
-        inputControlsView.setProfile(null);
-        touchpadView.setVisibility(View.GONE);
-        inputControlsView.invalidate();
+    private void loadActiveControlsProfile() {
+        int id = prefs.activeControlsProfile.get();
+        mInputControlsView.setProfile(id > 0 ? new InputControlsManager(this).getProfile(id) : null);
     }
-    private void setupInputController() {
-        xServer = getLorieView();
-        globalCursorSpeed = 1.0f;
-        touchpadView = new TouchpadView(this, xServer);
-        touchpadView.setSensitivity(globalCursorSpeed);
-        touchpadView.setVisibility(View.GONE);
-        frm.addView(touchpadView);
 
-        inputControlsView = new InputControlsView(this);
-        // SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
-        // inputControlsView.setOverlayOpacity(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY));
-        inputControlsView.setTouchpadView(touchpadView);
-        inputControlsView.setXServer(xServer);
-        inputControlsView.setVisibility(View.GONE);
-        frm.addView(inputControlsView);
-        inputControlsManager = new InputControlsManager(this);
-       // String shortcutPath = getIntent().getStringExtra("shortcut_path");
-       // container = new Container(0);        
+    void showInputControls(boolean show) {
+        loadActiveControlsProfile();
+        mInputControlsView.setVisibility(show && mInputControlsView.getProfile() != null && getLorieView().connected() ? View.VISIBLE : View.GONE);
     }
-    public boolean isActivityValid() {
-        return !isFinishing() && !isDestroyed();
+
+    public void toggleInputControls() {
+        boolean show = mInputControlsView.getVisibility() != View.VISIBLE;
+        showInputControls(show);
+        prefs.showInputControls.put(show);
     }
+
     public WinHandler getWinHandler() {
         return winHandler;
-    }
-    public InputControlsView getInputControlsView() {
-        return inputControlsView;
     }
 
     public interface TermuxActivityListener {
