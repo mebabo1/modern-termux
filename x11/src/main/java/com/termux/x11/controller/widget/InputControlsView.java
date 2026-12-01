@@ -43,8 +43,7 @@ public class InputControlsView extends View {
     private final MainActivity activity;
     private boolean editMode = false;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private ColorFilter lightColorFilter;
-    private ColorFilter darkColorFilter;
+    private final ColorFilter colorFilter = new PorterDuffColorFilter(0xffffffff, PorterDuff.Mode.SRC_IN);
     private final Point cursor = new Point();
     private boolean readyToDraw = false;
     private boolean moveCursor = false;
