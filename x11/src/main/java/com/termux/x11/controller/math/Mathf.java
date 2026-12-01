@@ -24,4 +24,8 @@ public abstract class Mathf {
     public static float lengthSq(float x, float y) {
         return x * x + y * y;
     }
+
+    public static float distance(float x0, float y0, float x1, float y1) {
+        return (float)Math.hypot(x0 - x1, y0 - y1);
+    }
 }
