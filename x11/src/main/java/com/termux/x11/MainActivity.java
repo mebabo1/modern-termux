@@ -105,7 +105,6 @@ import com.termux.x11.controller.InputControllerActivity;
 import com.termux.x11.controller.inputcontrols.InputControlsManager;
 import com.termux.x11.controller.inputcontrols.ControlsProfile;
 import com.termux.x11.controller.widget.InputControlsView;
-import com.termux.x11.controller.contentdialog.ContentDialog;
 import com.termux.x11.controller.winhandler.WinHandler;
 
 @Keep @SuppressLint("ApplySharedPref")
@@ -383,6 +382,8 @@ public class MainActivity extends AppCompatActivity {
             // add gamepad and touch 
         if (!isIgnoredDevice(dev) && isGamepadConnected()) {
             InputDevice device = e.getDevice();
+
+            boolean handledByWine = false;
 
             if (isWineRunning()) {
                 winHandler.onKeyEvent(e); // usually no return value
