@@ -1499,11 +1499,11 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
             ViewCompat.requestApplyInsets(contentChild);
         }
     }
-
+/*
     @Override
     public void onBackPressed() {
     }
-
+*/
     private static float getSystemDimenFloat(String name, float fallback) {
         Resources resources = Resources.getSystem();
         TypedValue value = new TypedValue();
@@ -1633,6 +1633,48 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
     }
 
     //add
+// 1503
+private long backPressedTime = 0;
+
+@Override
+public void onBackPressed() {
+    if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+        // Close drawer and lock it again
+        drawerLayout.closeDrawer(GravityCompat.START);
+        
+        // Re-lock the drawer after closing
+        drawerLayout.postDelayed(() -> {
+            drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        }, 100);
+        
+        // Remove fragment
+        FrameLayout prefContainer = findViewById(R.id.preferences_container);
+        if (prefContainer != null) {
+            prefContainer.removeAllViews();
+            prefContainer.setVisibility(View.GONE);
+        }
+        
+        // Give focus back to LorieView
+        LorieView lorie = getLorieView();
+        if (lorie != null) {
+            lorie.requestFocus();
+        }
+    } else {
+    drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+            showPreferencesInDrawer();
+            drawerLayout.openDrawer(GravityCompat.START);
+        // Double tap to exit optional 
+      /*  if (backPressedTime + 2000 > System.currentTimeMillis()) {
+            //super.onBackPressed();
+            finish();
+        } else {
+            Toast.makeText(this, "Press back 2 times to exit", Toast.LENGTH_SHORT).show();
+        }        
+        backPressedTime = System.currentTimeMillis();
+        */
+    }
+}
+
     public void showInputControlsDialog() {
         if (inputControlsView != null) {
             inputControlsView.setVisibility(View.VISIBLE);
