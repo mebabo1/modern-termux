@@ -598,21 +598,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // add
-private void showPreferencesInDrawer() {
-    try {
-        FrameLayout prefContainer = findViewById(R.id.preferences_container);
-        prefContainer.setVisibility(View.VISIBLE);    
-        // Load drawer preferences fragment
-        getSupportFragmentManager().beginTransaction()
-            .replace(R.id.preferences_container, new DrawerPreferenceFragment())
-            .commit();
-            
-    } catch (Exception e) {
-        Log.e("MainActivity", "Error showing preferences", e);
-        Toast.makeText(this, "Failed to load preferences", Toast.LENGTH_SHORT).show();
-    }
-}
-
  //////////// gamepad 
 private void checkConnectedControllers() {
     int[] deviceIds = InputDevice.getDeviceIds();
@@ -1633,6 +1618,20 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
     }
 
     //add
+private void showPreferencesInDrawer() {
+    try {
+        FrameLayout prefContainer = findViewById(R.id.preferences_container);
+        prefContainer.setVisibility(View.VISIBLE);    
+        // Load drawer preferences fragment
+        getSupportFragmentManager().beginTransaction()
+            .replace(R.id.preferences_container, new DrawerPreferenceFragment())
+            .commit();
+            
+    } catch (Exception e) {
+        Log.e("MainActivity", "Error showing preferences", e);
+        Toast.makeText(this, "Failed to load preferences", Toast.LENGTH_SHORT).show();
+    }
+}
 // 1503
 private long backPressedTime = 0;
 
