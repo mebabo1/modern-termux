@@ -390,7 +390,7 @@ public class MainActivity extends AppCompatActivity {
                 handledByWine = true;
             }
 
-        return handledByWine
+        return handledByWine;
         }
         //end
 
