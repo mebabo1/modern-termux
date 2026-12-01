@@ -43,7 +43,8 @@ public class InputControlsView extends View {
     private final MainActivity activity;
     private boolean editMode = false;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final ColorFilter colorFilter = new PorterDuffColorFilter(0xffffffff, PorterDuff.Mode.SRC_IN);
+    private ColorFilter lightColorFilter;
+    private ColorFilter darkColorFilter;
     private final Point cursor = new Point();
     private boolean readyToDraw = false;
     private boolean moveCursor = false;
@@ -253,8 +254,14 @@ public class InputControlsView extends View {
         return paint;
     }
 
-    public ColorFilter getColorFilter() {
-        return colorFilter;
+    public ColorFilter getLightColorFilter() {
+        if (lightColorFilter == null) lightColorFilter = new PorterDuffColorFilter(0xffffffff, PorterDuff.Mode.SRC_IN);
+        return lightColorFilter;
+    }
+
+    public ColorFilter getDarkColorFilter() {
+        if (darkColorFilter == null) darkColorFilter = new PorterDuffColorFilter(0xff000000, PorterDuff.Mode.SRC_IN);
+        return darkColorFilter;
     }
 
     public int getMaxWidth() {
@@ -551,23 +558,4 @@ public class InputControlsView extends View {
         }
         return icons[id];
     }
-
-   @Override
-public boolean dispatchKeyEvent(KeyEvent event) {
-    if (editMode || profile == null) return super.dispatchKeyEvent(event);
-
-    ExternalController controller = profile.getController(event.getDeviceId());
-    if (controller == null) return super.dispatchKeyEvent(event);
-
-    int keyCode = event.getKeyCode();
-    boolean isActionDown = event.getAction() == KeyEvent.ACTION_DOWN;
-
-    ExternalControllerBinding binding = controller.getControllerBinding(keyCode);
-    if (binding != null) {
-        handleInputEvent(binding.getBinding(), isActionDown);
-        return true; // ✅ Handled via profile-based binding
-    }
-
-    return super.dispatchKeyEvent(event);
-}   
 }
