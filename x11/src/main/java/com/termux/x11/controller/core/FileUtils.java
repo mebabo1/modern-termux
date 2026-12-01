@@ -11,8 +11,6 @@ import android.util.JsonReader;
 
 import androidx.preference.PreferenceManager;
 
-import com.termux.x11.controller.inputcontrols.ControlsProfile;
-
 import org.json.JSONException;
 import org.json.JSONObject;
 
