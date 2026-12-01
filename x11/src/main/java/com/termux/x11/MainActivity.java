@@ -122,12 +122,6 @@ public class MainActivity extends AppCompatActivity {
     protected InputControlsView inputControlsView;
     protected TermuxActivityListener termuxActivityListener;
     protected ControlsProfile profile;
-    protected Runnable editInputControlsCallback;
-    protected TouchpadView touchpadView;
-    protected WinHandler winHandler;
-    protected float globalCursorSpeed = 1.0f;
-    protected LorieView xServer;
-    public static final int OPEN_FILE_REQUEST_CODE = 102;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
