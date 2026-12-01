@@ -1,262 +1,136 @@
 package com.termux.x11.controller.core;
 
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.res.AssetManager;
-import android.media.MediaScannerConnection;
-import android.os.Environment;
-import android.util.JsonReader;
 
-import androidx.preference.PreferenceManager;
-
-import org.json.JSONException;
-import org.json.JSONObject;
-
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
 
-public class InputControlsManager {
-    private final Context context;
-    private ArrayList<ControlsProfile> profiles;
-    private int maxProfileId;
-    private boolean profilesLoaded = false;
+/** Trimmed subset of Winlator's core.FileUtils/StreamUtils needed by profile JSON storage. */
+abstract class FileUtils {
+    private static final int BUFFER_SIZE = 64 * 1024;
 
-    public InputControlsManager(Context context) {
-        this.context = context;
-    }
-
-    public static File getProfilesDir(Context context) {
-        File profilesDir = new File(context.getFilesDir(), "profiles");
-        if (!profilesDir.isDirectory()) profilesDir.mkdir();
-        return profilesDir;
-    }
-
-    public ArrayList<ControlsProfile> getProfiles() {
-        return getProfiles(false);
-    }
-
-    public ArrayList<ControlsProfile> getProfiles(boolean ignoreTemplates) {
-        if (!profilesLoaded) loadProfiles(ignoreTemplates);
-        return profiles;
-    }
-
-    private static int getVersionCode(Context context) {
-        try {
-            PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return pInfo.versionCode;
-        }
-        catch (PackageManager.NameNotFoundException e) {
-            return 0;
-        }
-    }
-
-    private void copyAssetProfilesIfNeeded() {
-        File profilesDir = InputControlsManager.getProfilesDir(context);
-        if (FileUtils.isEmpty(profilesDir)) {
-            FileUtils.copy(context, "inputcontrols/profiles", profilesDir);
-            return;
-        }
-
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-
-        int newVersion = getVersionCode(context);
-        int oldVersion = preferences.getInt("inputcontrols_app_version", 0);
-        if (oldVersion == newVersion) return;
-        preferences.edit().putInt("inputcontrols_app_version", newVersion).apply();
-
-        File[] files = profilesDir.listFiles();
-        if (files == null) return;
-
-        try {
-            AssetManager assetManager = context.getAssets();
-            String[] assetFiles = assetManager.list("inputcontrols/profiles");
-            for (String assetFile : assetFiles) {
-                String assetPath = "inputcontrols/profiles/"+assetFile;
-                ControlsProfile originProfile = loadProfile(context, assetManager.open(assetPath));
-
-                File targetFile = null;
-                for (File file : files) {
-                    ControlsProfile targetProfile = loadProfile(context, file);
-                    if (originProfile.id == targetProfile.id && originProfile.getName().equals(targetProfile.getName())) {
-                        targetFile = file;
-                        break;
-                    }
-                }
-
-                if (targetFile != null) {
-                    FileUtils.copy(context, assetPath, targetFile);
-                }
-            }
-        }
-        catch (IOException e) {}
-    }
-
-    public void loadProfiles(boolean ignoreTemplates) {
-        File profilesDir = InputControlsManager.getProfilesDir(context);
-        copyAssetProfilesIfNeeded();
-
-        ArrayList<ControlsProfile> profiles = new ArrayList<>();
-        File[] files = profilesDir.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                ControlsProfile profile = loadProfile(context, file);
-                if (!(ignoreTemplates && profile.isTemplate())) profiles.add(profile);
-                maxProfileId = Math.max(maxProfileId, profile.id);
-            }
-        }
-
-        Collections.sort(profiles);
-        this.profiles = profiles;
-        profilesLoaded = true;
-    }
-
-    public ControlsProfile createProfile(String name) {
-        ControlsProfile profile = new ControlsProfile(context, ++maxProfileId);
-        profile.setName(name);
-        profile.save();
-        profiles.add(profile);
-        return profile;
-    }
-
-    public ControlsProfile duplicateProfile(ControlsProfile source) {
-        String newName;
-        for (int i = 1;;i++) {
-            newName = source.getName() + " ("+i+")";
-            boolean found = false;
-            for (ControlsProfile profile : profiles) {
-                if (profile.getName().equals(newName)) {
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) break;
-        }
-
-        int newId = ++maxProfileId;
-        File newFile = ControlsProfile.getProfileFile(context, newId);
-
-        try {
-            JSONObject data = new JSONObject(FileUtils.readString(ControlsProfile.getProfileFile(context, source.id)));
-            data.put("id", newId);
-            data.put("name", newName);
-            if (data.has("template")) data.remove("template");
-            FileUtils.writeString(newFile, data.toString());
-        }
-        catch (JSONException e) {}
-
-        ControlsProfile profile = loadProfile(context, newFile);
-        profiles.add(profile);
-        return profile;
-    }
-
-    public void removeProfile(ControlsProfile profile) {
-        File file = ControlsProfile.getProfileFile(context, profile.id);
-        if (file.isFile() && file.delete()) profiles.remove(profile);
-    }
-
-    public ControlsProfile importProfile(JSONObject data) {
-        try {
-            if (!data.has("id") || !data.has("name")) return null;
-            int newId = ++maxProfileId;
-            File newFile = ControlsProfile.getProfileFile(context, newId);
-            data.put("id", newId);
-            FileUtils.writeString(newFile, data.toString());
-            ControlsProfile newProfile = loadProfile(context, newFile);
-
-            int foundIndex = -1;
-            for (int i = 0; i < profiles.size(); i++) {
-                ControlsProfile profile = profiles.get(i);
-                if (profile.getName().equals(newProfile.getName())) {
-                    foundIndex = i;
-                    break;
-                }
-            }
-
-            if (foundIndex != -1) {
-                profiles.set(foundIndex, newProfile);
-            }
-            else profiles.add(newProfile);
-            return newProfile;
-        }
-        catch (JSONException e) {
-            return null;
-        }
-    }
-
-    public File exportProfile(ControlsProfile profile) {
-        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-        File destination = new File(downloadsDir, "Termux-X11/profiles/"+profile.getName()+".icp");
-        FileUtils.copy(ControlsProfile.getProfileFile(context, profile.id), destination);
-        MediaScannerConnection.scanFile(context, new String[]{destination.getAbsolutePath()}, null, null);
-        return destination.isFile() ? destination : null;
-    }
-
-    public static ControlsProfile loadProfile(Context context, File file) {
-        try {
-            return loadProfile(context, new FileInputStream(file));
-        }
-        catch (FileNotFoundException e) {
-            return null;
-        }
-    }
-
-    public static ControlsProfile loadProfile(Context context, InputStream inStream) {
-        try (JsonReader reader = new JsonReader(new InputStreamReader(inStream, StandardCharsets.UTF_8))) {
-            int profileId = 0;
-            String profileName = null;
-            float cursorSpeed = Float.NaN;
-            boolean disableMouseInput = false;
-            int fieldsRead = 0;
-            final byte numFieldsToBreak = 4;
-
-            reader.beginObject();
-            while (reader.hasNext()) {
-                String name = reader.nextName();
-
-                if (name.equals("id")) {
-                    profileId = reader.nextInt();
-                    fieldsRead++;
-                }
-                else if (name.equals("name")) {
-                    profileName = reader.nextString();
-                    fieldsRead++;
-                }
-                else if (name.equals("cursorSpeed")) {
-                    cursorSpeed = (float)reader.nextDouble();
-                    fieldsRead++;
-                }
-                else if (name.equals("disableMouseInput")) {
-                    disableMouseInput = reader.nextBoolean();
-                    fieldsRead++;
-                }
-                else {
-                    if (fieldsRead == numFieldsToBreak) break;
-                    reader.skipValue();
-                }
-            }
-
-            ControlsProfile profile = new ControlsProfile(context, profileId);
-            profile.setName(profileName);
-            profile.setCursorSpeed(cursorSpeed);
-            profile.setDisableMouseInput(disableMouseInput);
-            return profile;
+    static byte[] read(File file) {
+        try (InputStream inStream = new BufferedInputStream(new FileInputStream(file))) {
+            return copyToByteArray(inStream);
         }
         catch (IOException e) {
             return null;
         }
     }
 
-    public ControlsProfile getProfile(int id) {
-        for (ControlsProfile profile : getProfiles()) if (profile.id == id) return profile;
-        return null;
+    static String readString(File file) {
+        return new String(read(file), StandardCharsets.UTF_8);
+    }
+
+    static boolean writeString(File file, String data) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
+            bw.write(data);
+            bw.flush();
+            return true;
+        }
+        catch (IOException e) {
+            return false;
+        }
+    }
+
+    static boolean copy(File srcFile, File dstFile) {
+        File parent = dstFile.getParentFile();
+        if (!srcFile.exists() || (parent != null && !parent.exists() && !parent.mkdirs())) return false;
+
+        try (FileInputStream fis = new FileInputStream(srcFile); FileOutputStream fos = new FileOutputStream(dstFile)) {
+            FileChannel inChannel = fis.getChannel();
+            FileChannel outChannel = fos.getChannel();
+            inChannel.transferTo(0, inChannel.size(), outChannel);
+            return dstFile.exists();
+        }
+        catch (IOException e) {
+            return false;
+        }
+    }
+
+    static boolean isEmpty(File targetFile) {
+        if (targetFile == null) return true;
+        if (targetFile.isDirectory()) {
+            String[] files = targetFile.list();
+            return files == null || files.length == 0;
+        }
+        else return targetFile.length() == 0;
+    }
+
+    static boolean isDirectory(Context context, String assetFile) {
+        try {
+            String[] files = context.getAssets().list(assetFile);
+            return files != null && files.length > 0;
+        }
+        catch (IOException e) {
+            return false;
+        }
+    }
+
+    static String getName(String path) {
+        if (path == null) return "";
+        while (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+        int index = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        return path.substring(index + 1);
+    }
+
+    static void copy(Context context, String assetFile, File dstFile) {
+        if (isDirectory(context, assetFile)) {
+            if (!dstFile.isDirectory()) dstFile.mkdirs();
+            try {
+                String[] filenames = context.getAssets().list(assetFile);
+                for (String filename : filenames) {
+                    String relativePath = (assetFile.endsWith("/") ? assetFile : assetFile + "/") + filename;
+                    if (isDirectory(context, relativePath)) {
+                        copy(context, relativePath, new File(dstFile, filename));
+                    }
+                    else copy(context, relativePath, dstFile);
+                }
+            }
+            catch (IOException e) {}
+        }
+        else {
+            if (dstFile.isDirectory()) dstFile = new File(dstFile, getName(assetFile));
+            File parent = dstFile.getParentFile();
+            if (parent != null && !parent.isDirectory()) parent.mkdirs();
+            try (InputStream inStream = context.getAssets().open(assetFile);
+                 BufferedOutputStream outStream = new BufferedOutputStream(new FileOutputStream(dstFile), BUFFER_SIZE)) {
+                copy(inStream, outStream);
+            }
+            catch (IOException e) {}
+        }
+    }
+
+    private static byte[] copyToByteArray(InputStream inStream) {
+        if (inStream == null) return new byte[0];
+        ByteArrayOutputStream outStream = new ByteArrayOutputStream(BUFFER_SIZE);
+        copy(inStream, outStream);
+        return outStream.toByteArray();
+    }
+
+    private static boolean copy(InputStream inStream, OutputStream outStream) {
+        try {
+            byte[] buffer = new byte[BUFFER_SIZE];
+            int amountRead;
+            while ((amountRead = inStream.read(buffer)) != -1) {
+                outStream.write(buffer, 0, amountRead);
+            }
+            outStream.flush();
+            return true;
+        }
+        catch (IOException e) {
+            return false;
+        }
     }
 }
