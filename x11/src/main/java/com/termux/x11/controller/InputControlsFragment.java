@@ -4,93 +4,92 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.preference.PreferenceManager;
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.widget.ImageViewCompat;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
-import com.termux.x11.MainActivity;
-import com.termux.x11.R;
-import com.termux.x11.controller.contentdialog.ContentDialog;
-import com.termux.x11.controller.core.AppUtils;
-import com.termux.x11.controller.core.Callback;
-import com.termux.x11.controller.core.FileUtils;
 import com.termux.x11.controller.inputcontrols.ControlsProfile;
 import com.termux.x11.controller.inputcontrols.ExternalController;
 import com.termux.x11.controller.inputcontrols.InputControlsManager;
-import com.termux.x11.controller.math.Mathf;
 import com.termux.x11.controller.widget.InputControlsView;
 
 import org.json.JSONObject;
 
-import java.io.File;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class InputControlsFragment extends Fragment {
+    public static final int OPEN_FILE_REQUEST_CODE = 8341;
+
+    public interface OnProfileSelectedListener {
+        void onProfileSelected(ControlsProfile profile);
+    }
+
     private InputControlsManager manager;
     private ControlsProfile currentProfile;
     private Runnable updateLayout;
-    private Callback<ControlsProfile> importProfileCallback;
     private final int selectedProfileId;
+    private OnProfileSelectedListener listener;
 
     public InputControlsFragment(int selectedProfileId) {
         this.selectedProfileId = selectedProfileId;
     }
-    public InputControlsFragment() {
-        selectedProfileId = 0;
+
+    public void setOnProfileSelectedListener(OnProfileSelectedListener listener) {
+        this.listener = listener;
     }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(false);
-        manager = new InputControlsManager(getContext());
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-//        ((AppCompatActivity)getActivity()).getSupportActionBar().setTitle(R.string.input_controls);
+        manager = new InputControlsManager(requireContext());
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (requestCode == MainActivity.OPEN_FILE_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
-            try {
-                ControlsProfile importedProfile = manager.importProfile(new JSONObject(FileUtils.readString(getContext(), data.getData())));
-                if (importProfileCallback != null) importProfileCallback.call(importedProfile);
+        if (requestCode == OPEN_FILE_REQUEST_CODE && resultCode == Activity.RESULT_OK && data != null) {
+            try (InputStream is = requireContext().getContentResolver().openInputStream(data.getData())) {
+                byte[] bytes = new byte[is.available()];
+                //noinspection ResultOfMethodCallIgnored
+                is.read(bytes);
+                ControlsProfile importedProfile = manager.importProfile(new JSONObject(new String(bytes, StandardCharsets.UTF_8)));
+                if (importedProfile != null) {
+                    currentProfile = importedProfile;
+                    setProfile(importedProfile);
+                }
+                else Toast.makeText(getContext(), R.string.lorie_input_controls_unable_to_import_profile, Toast.LENGTH_SHORT).show();
             }
             catch (Exception e) {
-                AppUtils.showToast(getContext(), R.string.unable_to_import_profile);
+                Toast.makeText(getContext(), R.string.lorie_input_controls_unable_to_import_profile, Toast.LENGTH_SHORT).show();
             }
-            importProfileCallback = null;
         }
     }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.input_controls_fragment, container, false);
-        final Context context = getContext();
+        View view = inflater.inflate(R.layout.lorie_input_controls_fragment, container, false);
+        final Context context = requireContext();
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
 
         currentProfile = selectedProfileId > 0 ? manager.getProfile(selectedProfileId) : null;
@@ -98,118 +97,116 @@ public class InputControlsFragment extends Fragment {
         final Spinner sProfile = view.findViewById(R.id.SProfile);
         loadProfileSpinner(sProfile);
 
-        final TextView tvCursorSpeed = view.findViewById(R.id.TVCursorSpeed);
         final SeekBar sbCursorSpeed = view.findViewById(R.id.SBCursorSpeed);
+        final TextView tvCursorSpeedValue = view.findViewById(R.id.TVCursorSpeedValue);
         sbCursorSpeed.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                tvCursorSpeed.setText(progress+"%");
-                if (currentProfile != null) {
-                    currentProfile.setCursorSpeed(progress / 100.0f);
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                tvCursorSpeedValue.setText((progress + 10) + "%");
+                if (fromUser && currentProfile != null) {
+                    currentProfile.setCursorSpeed((progress + 10) / 100.0f);
                     currentProfile.save();
                 }
             }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
 
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
+        CheckBox cbDisableMouseInput = view.findViewById(R.id.CBDisableMouseInput);
+        cbDisableMouseInput.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (currentProfile != null) {
+                currentProfile.setDisableMouseInput(isChecked);
+                currentProfile.save();
+            }
         });
 
         updateLayout = () -> {
             if (currentProfile != null) {
-                sbCursorSpeed.setProgress((int)(currentProfile.getCursorSpeed() * 100));
+                sbCursorSpeed.setProgress(Math.round(currentProfile.getCursorSpeed() * 100) - 10);
+                cbDisableMouseInput.setChecked(currentProfile.isDisableMouseInput());
             }
-            else sbCursorSpeed.setProgress(100);
+            else {
+                sbCursorSpeed.setProgress(90);
+                cbDisableMouseInput.setChecked(false);
+            }
             loadExternalControllers(view);
         };
 
         updateLayout.run();
 
-        final TextView tvUiOpacity = view.findViewById(R.id.TVUiOpacity);
-        SeekBar sbUiOpacity = view.findViewById(R.id.SBOverlayOpacity);
-        sbUiOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                tvUiOpacity.setText(progress+"%");
-                if (fromUser) {
-                    progress = (int)Mathf.roundTo(progress, 5);
-                    seekBar.setProgress(progress);
-                    preferences.edit().putFloat("overlay_opacity", progress / 100.0f).apply();
-                }
+        SeekBar sbOverlayOpacity = view.findViewById(R.id.SBOverlayOpacity);
+        TextView tvOverlayOpacityValue = view.findViewById(R.id.TVOverlayOpacityValue);
+        sbOverlayOpacity.setProgress(Math.round(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY) * 100) - 10);
+        tvOverlayOpacityValue.setText((sbOverlayOpacity.getProgress() + 10) + "%");
+        sbOverlayOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                tvOverlayOpacityValue.setText((progress + 10) + "%");
+                if (fromUser) preferences.edit().putFloat("overlay_opacity", (progress + 10) / 100.0f).apply();
             }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
-        sbUiOpacity.setProgress((int)(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY) * 100));
 
-        view.findViewById(R.id.BTAddProfile).setOnClickListener((v) -> ContentDialog.prompt(context, R.string.profile_name, null, (name) -> {
+        view.findViewById(R.id.BTAddProfile).setOnClickListener((v) -> promptText(context, R.string.lorie_input_controls_profile_name, null, (name) -> {
             currentProfile = manager.createProfile(name);
+            setProfile(currentProfile);
             loadProfileSpinner(sProfile);
             updateLayout.run();
         }));
 
         view.findViewById(R.id.BTEditProfile).setOnClickListener((v) -> {
             if (currentProfile != null) {
-                ContentDialog.prompt(context, R.string.profile_name, currentProfile.getName(), (name) -> {
+                promptText(context, R.string.lorie_input_controls_profile_name, currentProfile.getName(), (name) -> {
                     currentProfile.setName(name);
                     currentProfile.save();
                     loadProfileSpinner(sProfile);
                 });
             }
-            else AppUtils.showToast(context, R.string.no_profile_selected);
+            else Toast.makeText(context, R.string.lorie_input_controls_no_profile_selected, Toast.LENGTH_SHORT).show();
         });
 
         view.findViewById(R.id.BTDuplicateProfile).setOnClickListener((v) -> {
             if (currentProfile != null) {
-                ContentDialog.confirm(context, R.string.do_you_want_to_duplicate_this_profile, () -> {
-                    currentProfile = manager.duplicateProfile(currentProfile);
-                    loadProfileSpinner(sProfile);
-                    updateLayout.run();
-                });
+                currentProfile = manager.duplicateProfile(currentProfile);
+                setProfile(currentProfile);
+                loadProfileSpinner(sProfile);
+                updateLayout.run();
             }
-            else AppUtils.showToast(context, R.string.no_profile_selected);
+            else Toast.makeText(context, R.string.lorie_input_controls_no_profile_selected, Toast.LENGTH_SHORT).show();
         });
 
         view.findViewById(R.id.BTRemoveProfile).setOnClickListener((v) -> {
             if (currentProfile != null) {
-                ContentDialog.confirm(context, R.string.do_you_want_to_remove_this_profile, () -> {
-                    manager.removeProfile(currentProfile);
-                    currentProfile = null;
-                    loadProfileSpinner(sProfile);
-                    updateLayout.run();
-                });
+                new AlertDialog.Builder(context)
+                        .setMessage(R.string.lorie_input_controls_remove_profile)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            manager.removeProfile(currentProfile);
+                            currentProfile = null;
+                            setProfile(null);
+                            loadProfileSpinner(sProfile);
+                            updateLayout.run();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             }
-            else AppUtils.showToast(context, R.string.no_profile_selected);
+            else Toast.makeText(context, R.string.lorie_input_controls_no_profile_selected, Toast.LENGTH_SHORT).show();
         });
 
         view.findViewById(R.id.BTImportProfile).setOnClickListener((v) -> {
-            PopupMenu popupMenu = new PopupMenu(context, v);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) popupMenu.setForceShowIcon(true);
-            popupMenu.inflate(R.menu.open_file_popup_menu);
-            popupMenu.setOnMenuItemClickListener((menuItem) -> {
-                if (menuItem.getItemId() == R.id.open_file) {
-                    openProfileFile(sProfile);
-                }
-                return true;
-            });
-            popupMenu.show();
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            startActivityForResult(intent, OPEN_FILE_REQUEST_CODE);
         });
 
         view.findViewById(R.id.BTExportProfile).setOnClickListener((v) -> {
             if (currentProfile != null) {
-                File exportedFile = manager.exportProfile(currentProfile);
+                java.io.File exportedFile = manager.exportProfile(currentProfile);
                 if (exportedFile != null) {
-                    String path = exportedFile.getPath().substring(exportedFile.getPath().indexOf(Environment.DIRECTORY_DOWNLOADS));
-                    AppUtils.showToast(context, context.getString(R.string.profile_exported_to)+" "+path);
+                    Toast.makeText(context, getString(R.string.lorie_input_controls_profile_exported, exportedFile.getPath()), Toast.LENGTH_LONG).show();
                 }
+                else Toast.makeText(context, R.string.lorie_input_controls_profile_export_failed, Toast.LENGTH_SHORT).show();
             }
-            else AppUtils.showToast(context, R.string.no_profile_selected);
+            else Toast.makeText(context, R.string.lorie_input_controls_no_profile_selected, Toast.LENGTH_SHORT).show();
         });
 
         view.findViewById(R.id.BTControlsEditor).setOnClickListener((v) -> {
@@ -218,22 +215,32 @@ public class InputControlsFragment extends Fragment {
                 intent.putExtra("profile_id", currentProfile.id);
                 startActivity(intent);
             }
-            else AppUtils.showToast(context, R.string.no_profile_selected);
+            else Toast.makeText(context, R.string.lorie_input_controls_no_profile_selected, Toast.LENGTH_SHORT).show();
         });
 
         return view;
     }
 
-    private void openProfileFile(Spinner sProfile) {
-        importProfileCallback = (importedProfile) -> {
-            currentProfile = importedProfile;
-            loadProfileSpinner(sProfile);
-            updateLayout.run();
-        };
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("*/*");
-        getActivity().startActivityFromFragment(this, intent, MainActivity.OPEN_FILE_REQUEST_CODE);
+    private void setProfile(ControlsProfile profile) {
+        if (listener != null) listener.onProfileSelected(profile);
+    }
+
+    private void promptText(Context context, int titleResId, String initialValue, java.util.function.Consumer<String> callback) {
+        final EditText editText = new EditText(context);
+        editText.setInputType(InputType.TYPE_CLASS_TEXT);
+        if (initialValue != null) {
+            editText.setText(initialValue);
+            editText.setSelection(initialValue.length());
+        }
+        new AlertDialog.Builder(context)
+                .setTitle(titleResId)
+                .setView(editText)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String value = editText.getText().toString().trim();
+                    if (!value.isEmpty()) callback.accept(value);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override
@@ -245,7 +252,7 @@ public class InputControlsFragment extends Fragment {
     private void loadProfileSpinner(Spinner spinner) {
         final ArrayList<ControlsProfile> profiles = manager.getProfiles();
         ArrayList<String> values = new ArrayList<>();
-        values.add("-- "+getString(R.string.select_profile)+" --");
+        values.add("-- "+getString(R.string.lorie_input_controls_none)+" --");
 
         int selectedPosition = 0;
         for (int i = 0; i < profiles.size(); i++) {
@@ -254,12 +261,13 @@ public class InputControlsFragment extends Fragment {
             values.add(profile.getName());
         }
 
-        spinner.setAdapter(new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, values));
+        spinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, values));
         spinner.setSelection(selectedPosition, false);
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 currentProfile = position > 0 ? profiles.get(position - 1) : null;
+                setProfile(currentProfile);
                 updateLayout.run();
             }
 
@@ -271,7 +279,7 @@ public class InputControlsFragment extends Fragment {
     private void loadExternalControllers(final View view) {
         LinearLayout container = view.findViewById(R.id.LLExternalControllers);
         container.removeAllViews();
-        Context context = getContext();
+        Context context = requireContext();
         LayoutInflater inflater = LayoutInflater.from(context);
         ArrayList<ExternalController> connectedControllers = ExternalController.getControllers();
 
@@ -282,7 +290,7 @@ public class InputControlsFragment extends Fragment {
 
         if (!controllers.isEmpty()) {
             view.findViewById(R.id.TVEmptyText).setVisibility(View.GONE);
-            String bindingsText = context.getString(R.string.bindings);
+            String bindingsText = context.getString(R.string.lorie_input_controls_bindings).toLowerCase();
             for (final ExternalController controller : controllers) {
                 View itemView = inflater.inflate(R.layout.external_controller_list_item, container, false);
                 ((TextView)itemView.findViewById(R.id.TVTitle)).setText(controller.getName());
@@ -291,28 +299,21 @@ public class InputControlsFragment extends Fragment {
                 ((TextView)itemView.findViewById(R.id.TVSubtitle)).setText(controllerBindingCount+" "+bindingsText);
 
                 ImageView imageView = itemView.findViewById(R.id.ImageView);
-                int tintColor = controller.isConnected() ? ContextCompat.getColor(context, R.color.colorAccent) : 0xffe57373;
-                ImageViewCompat.setImageTintList(imageView, ColorStateList.valueOf(tintColor));
+                imageView.setAlpha(controller.isConnected() ? 1.0f : 0.4f);
 
                 if (controllerBindingCount > 0) {
                     ImageButton removeButton = itemView.findViewById(R.id.BTRemove);
                     removeButton.setVisibility(View.VISIBLE);
-                    removeButton.setOnClickListener((v) -> ContentDialog.confirm(getContext(), R.string.do_you_want_to_remove_this_controller, () -> {
-                        currentProfile.removeController(controller);
-                        currentProfile.save();
-                        loadExternalControllers(view);
-                    }));
+                    removeButton.setOnClickListener((v) -> new AlertDialog.Builder(context)
+                            .setMessage(R.string.lorie_input_controls_remove_controller_confirm)
+                            .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                                currentProfile.removeController(controller);
+                                currentProfile.save();
+                                loadExternalControllers(view);
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show());
                 }
-
-                itemView.setOnClickListener((v) -> {
-                    if (currentProfile != null) {
-                        Intent intent = new Intent(getContext(), ExternalControllerBindingsActivity.class);
-                        intent.putExtra("profile_id", currentProfile.id);
-                        intent.putExtra("controller_id", controller.getId());
-                        startActivity(intent);
-                    }
-                    else AppUtils.showToast(getContext(), R.string.no_profile_selected);
-                });
 
                 container.addView(itemView);
             }
