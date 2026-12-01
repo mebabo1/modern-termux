@@ -50,19 +50,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import dalvik.annotation.optimization.CriticalNative;
 import dalvik.annotation.optimization.FastNative;
 
-//add
-import android.view.MotionEvent;
-import android.view.InputDevice;
-import static android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC;
-import static android.view.KeyEvent.KEYCODE_BACK;
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import com.termux.x11.controller.winhandler.WinHandler;
-import com.termux.x11.controller.xserver.Keyboard;
-import com.termux.x11.controller.xserver.Pointer;
-import com.termux.x11.controller.xserver.XKeycode;
-import com.termux.x11.controller.xserver.InputDeviceManager;
-
 @Keep @SuppressLint("WrongConstant")
 @SuppressWarnings("deprecation")
 public class LorieView extends SurfaceView implements InputStub {
@@ -92,13 +79,6 @@ public class LorieView extends SurfaceView implements InputStub {
     private float inputSourceWidth = 0.f, inputSourceHeight = 0.f;
     private boolean dimensionsFrozen = false;
     boolean commitedText = false;
-
-//add
-    public final Keyboard keyboard = Keyboard.createKeyboard(this);
-    public final Pointer pointer = new Pointer(this);
-    public ScreenInfo screenInfo;
-    public WinHandler winHandler;
-    
     private final InputConnection mConnection = new BaseInputConnection(this, false) {
         private CharSequence currentComposingText = null;
 
@@ -330,7 +310,7 @@ public class LorieView extends SurfaceView implements InputStub {
             LorieView.this.surfaceChanged(mNativeContext, null);
         }
     };
-/*
+
     public LorieView(Context context, AttributeSet attrs) { super(context, attrs); }
 
     {
@@ -338,30 +318,6 @@ public class LorieView extends SurfaceView implements InputStub {
         clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         mNativeContext = nativeInit();
 
-        setFocusable(true);
-        setFocusableInTouchMode(true);
-
-        setBackground(new ColorDrawable(Color.TRANSPARENT) {
-            public boolean isStateful() {
-                return true;
-            }
-            public boolean hasFocusStateSpecified() {
-                return true;
-            }
-        });
-    }
-*/
-    public LorieView(Context context) { super(context); init(); }
-    public LorieView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
-    public LorieView(Context context, AttributeSet attrs, int defStyleAttr) { super(context, attrs, defStyleAttr); init(); }
-    @SuppressWarnings("unused")
-    public LorieView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) { super(context, attrs, defStyleAttr, defStyleRes); init(); }
-
-    private void init() {
-        getHolder().addCallback(mSurfaceCallback);
-        clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-        mNativeContext = nativeInit();
-        screenInfo = new ScreenInfo(this);
         setFocusable(true);
         setFocusableInTouchMode(true);
 
@@ -881,85 +837,5 @@ public class LorieView extends SurfaceView implements InputStub {
 
     static {
         System.loadLibrary("Xlorie");
-    }
-
-//add
-@Override
-public boolean onGenericMotionEvent(MotionEvent event) {
-    if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
-        float vScroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
-        float hScroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL);
-
-        if (vScroll != 0 || hScroll != 0) {
-            if (vScroll > 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
-            } else if (vScroll < 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
-            }
-
-            if (hScroll > 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
-            } else if (hScroll < 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
-            }
-
-            return true;
-        }
-    }
-
-    return super.onGenericMotionEvent(event);
-}
-
-    public void injectPointerMove(int x, int y) {
-        pointer.moveTo(x, y);
-    }
-
-    public void injectPointerMoveDelta(int dx, int dy) {
-        pointer.moveDelta(dx, dy);
-    }
-
-    public void injectPointerButtonPress(Pointer.Button buttonCode) {
-        pointer.setButton(buttonCode, true);
-    }
-
-    public void injectPointerButtonRelease(Pointer.Button buttonCode) {
-         pointer.setButton(buttonCode, false);
-    }
-
-    public void injectKeyPress(XKeycode xKeycode) {
-        injectKeyPress(xKeycode, 0);
-    }
-
-    public void injectKeyPress(XKeycode xKeycode, int keysym) {
-        keyboard.setKeyPress(xKeycode.id, keysym);
-    }
-
-    public void injectKeyRelease(XKeycode xKeycode) {
-        keyboard.setKeyRelease(xKeycode.id);
-    }
-
-    public void injectText(String text) {
-        if (text.isEmpty()) return;
-        sendTextEvent(text.getBytes());
-    }
-
-    public boolean isFullscreen() {
-        return activity != null && activity.prefs != null && activity.prefs.fullscreen.get();
-    }
-
-    public void setWinHandler(WinHandler handler) {
-        this.winHandler = handler;
-    }
-
-    public WinHandler getWinHandler() {
-        return winHandler;
-    }
-
-    public void regenerate() {
-        updateViewport();
     }
 }
