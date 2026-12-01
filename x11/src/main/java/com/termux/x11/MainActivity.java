@@ -378,7 +378,19 @@ public class MainActivity extends AppCompatActivity {
 
         mInputHandler = new TouchInputHandler(this, new InputEventSender(this, lorieView));
         mLorieKeyListener = (v, k, e) -> {
-
+           //add
+            if (e.getDevice() == null) {
+            return mInputHandler.sendKeyEvent(e);
+            }
+             if (k == KEYCODE_BACK) {
+                if (softKeyboardShown) {
+                  if (e.getAction() == ACTION_UP) {
+                    closeSoftKeyboard();
+                  }           
+                   return false;
+                }
+             }
+           //end
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
 
@@ -598,6 +610,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // add
+    private static void closeSoftKeyboard() {
+        inputMethodManager.hideSoftInputFromWindow(getInstance().getWindow().getDecorView().getRootView().getWindowToken(), 0);
+        softKeyboardShown = false;
+    }
+
+    private static void openSoftKeyboard() {
+        inputMethodManager.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0);
+        softKeyboardShown = true;
+    }
  //////////// gamepad 
 private void checkConnectedControllers() {
     int[] deviceIds = InputDevice.getDeviceIds();
