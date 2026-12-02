@@ -118,6 +118,8 @@ public class MainActivity extends AppCompatActivity {
     private DrawerLayout drawerLayout;
     protected TermuxActivityListener termuxActivityListener;
     public WinHandler winHandler;
+    public static final int OPEN_FILE_REQUEST_CODE = 102;
+    public InputControlsView inputControlsView;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -594,11 +596,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
 // add
-public static final int OPEN_FILE_REQUEST_CODE = 102;
-
-public InputControlsView inputControlsView;
-public WinHandler winHandler;
-
 public InputControlsView   getInputControlsView()   { return inputControlsView; }
 public WinHandler          getWinHandler()          { return winHandler; }
 
