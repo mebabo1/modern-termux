@@ -942,7 +942,7 @@ public boolean isWineRunning() {
         showMouseAuxButtons(prefs.showMouseHelper.get());
         showStylusAuxButtons(prefs.showStylusClickOverride.get());
 //add
-        showInputControls(prefs.showInputControls.get());
+        showInputControls(showInputControls.get());
 //end
         getTerminalToolbarViewPager().setAlpha(isInPictureInPictureMode ? 0.f : prefs.adjustHeightForEK.get() ? 1.f : ((float) prefs.opacityEKBar.get())/100);
 
