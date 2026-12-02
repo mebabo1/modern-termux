@@ -50,6 +50,20 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import dalvik.annotation.optimization.CriticalNative;
 import dalvik.annotation.optimization.FastNative;
 
+//add
+import android.view.MotionEvent;
+import android.view.InputDevice;
+import static android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+import static android.view.KeyEvent.KEYCODE_BACK;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import android.view.InputDevice;
+import com.termux.x11.controller.core.CursorLocker;
+import com.termux.x11.controller.winhandler.WinHandler;
+import com.termux.x11.controller.xserver.InputDeviceManager;
+import com.termux.x11.controller.xserver.Keyboard;
+import com.termux.x11.controller.xserver.Pointer;
+import com.termux.x11.controller.xserver.XKeycode;
+
 @Keep @SuppressLint("WrongConstant")
 @SuppressWarnings("deprecation")
 public class LorieView extends SurfaceView implements InputStub {
@@ -838,4 +852,49 @@ public class LorieView extends SurfaceView implements InputStub {
     static {
         System.loadLibrary("Xlorie");
     }
+//add
+    final public InputDeviceManager inputDeviceManager = new InputDeviceManager(this);
+    public ScreenInfo screenInfo;
+    public CursorLocker cursorLocker;
+    public WinHandler winHandler;
+
+    public void setWinHandler(WinHandler handler) {
+        this.winHandler = handler;
+    }
+
+    public WinHandler getWinHandler() {
+        return winHandler;
+    }
+
+
+@Override
+public boolean onGenericMotionEvent(MotionEvent event) {
+    if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
+        float vScroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+        float hScroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL);
+
+        if (vScroll != 0 || hScroll != 0) {
+            if (vScroll > 0) {
+                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
+                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
+            } else if (vScroll < 0) {
+                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
+                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
+            }
+
+            if (hScroll > 0) {
+                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
+                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
+            } else if (hScroll < 0) {
+                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
+                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
+            }
+
+            return true;
+        }
+    }
+
+    return super.onGenericMotionEvent(event);
+}
+
 }
