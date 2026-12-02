@@ -1077,8 +1077,6 @@ protected void showInputControls(ControlsProfile p) {
         touchpadView.setSensitivity(profile.getCursorSpeed() * globalCursorSpeed);
     touchpadView.setVisibility(View.VISIBLE);
     inputControlsView.invalidate();
-    if (termuxActivityListener != null)
-        termuxActivityListener.onX11PreferenceSwitchChange(false);
 }
 
 public void hideInputControls() {
