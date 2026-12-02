@@ -55,14 +55,14 @@
         </activity>
         <activity
             android:theme="@style/Theme.AppCompat.DayNight"
-            android:name=".ControlsEditorActivity"
+            android:name="com.termux.x11.controller.ControlsEditorActivity"
             android:taskAffinity=".ControlsEditorActivity"
             android:supportsPictureInPicture="false"
             android:resizeableActivity="true"
             android:exported="false" />
         <activity
             android:theme="@style/Theme.AppCompat.DayNight"
-            android:name=".InputControlsActivity"
+            android:name="com.termux.x11.controller.InputControlsActivity"
             android:taskAffinity=".InputControlsActivity"
             android:label="@string/lorie_input_controls"
             android:supportsPictureInPicture="false"
