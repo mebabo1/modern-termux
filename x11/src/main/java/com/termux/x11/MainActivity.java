@@ -1512,11 +1512,11 @@ public void onBackPressed() {
         mInputControlsView.setVisibility(View.GONE);
         ((ViewGroup) frm.getParent()).addView(mInputControlsView);
         makeSureHelpersAreVisibleAndInScreenBounds();
-        showInputControls(prefs.showInputControls.get());
+        showInputControls(showInputControls.get());
     }
 
     private void loadActiveControlsProfile() {
-        int id = prefs.activeControlsProfile.get();
+        int id = activeControlsProfile.get();
         mInputControlsView.setProfile(id > 0 ? new InputControlsManager(this).getProfile(id) : null);
     }
 
@@ -1528,7 +1528,7 @@ public void onBackPressed() {
     public void toggleInputControls() {
         boolean show = mInputControlsView.getVisibility() != View.VISIBLE;
         showInputControls(show);
-        prefs.showInputControls.put(show);
+        showInputControls.put(show);
     }
 
     public WinHandler getWinHandler() {
