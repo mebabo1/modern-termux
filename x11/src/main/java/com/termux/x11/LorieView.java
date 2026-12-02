@@ -118,7 +118,11 @@ public boolean onGenericMotionEvent(MotionEvent event) {
     public interface Callback {
         void inputTransformChanged(int screenWidth, int screenHeight, Matrix inputTransform);
     }
-
+//add
+    interface PixelFormat {
+        int BGRA_8888 = 5; // Stands for HAL_PIXEL_FORMAT_BGRA_8888
+    }
+//
     private ClipboardManager clipboard;
     private long lastClipboardTimestamp = System.currentTimeMillis();
     private long mNativeContext;
@@ -376,6 +380,9 @@ public boolean onGenericMotionEvent(MotionEvent event) {
         getHolder().addCallback(mSurfaceCallback);
         clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         mNativeContext = nativeInit();
+//add
+        screenInfo = new ScreenInfo(this);
+        cursorLocker = new CursorLocker(this);
 
         setFocusable(true);
         setFocusableInTouchMode(true);
