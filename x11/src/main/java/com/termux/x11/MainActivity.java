@@ -942,7 +942,7 @@ public boolean isWineRunning() {
         showMouseAuxButtons(prefs.showMouseHelper.get());
         showStylusAuxButtons(prefs.showStylusClickOverride.get());
 //add
-        showInputControls(showInputControls.get());
+        showInputControls(prefs.showInputControls.get());
 //end
         getTerminalToolbarViewPager().setAlpha(isInPictureInPictureMode ? 0.f : prefs.adjustHeightForEK.get() ? 1.f : ((float) prefs.opacityEKBar.get())/100);
 
@@ -1512,11 +1512,11 @@ public void onBackPressed() {
         mInputControlsView.setVisibility(View.GONE);
         ((ViewGroup) frm.getParent()).addView(mInputControlsView);
         makeSureHelpersAreVisibleAndInScreenBounds();
-        showInputControls(showInputControls.get());
+        showInputControls(prefs.showInputControls.get());
     }
 
     private void loadActiveControlsProfile() {
-        int id = activeControlsProfile.get();
+        int id = prefs.activeControlsProfile.get();
         mInputControlsView.setProfile(id > 0 ? new InputControlsManager(this).getProfile(id) : null);
     }
 
@@ -1528,7 +1528,7 @@ public void onBackPressed() {
     public void toggleInputControls() {
         boolean show = mInputControlsView.getVisibility() != View.VISIBLE;
         showInputControls(show);
-        showInputControls.put(show);
+        prefs.showInputControls.put(show);
     }
 
     public WinHandler getWinHandler() {
