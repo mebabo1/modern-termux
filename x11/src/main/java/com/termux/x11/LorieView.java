@@ -42,9 +42,6 @@ import androidx.core.math.MathUtils;
 import com.termux.x11.input.InputStub;
 import com.termux.x11.utils.SamsungDexUtils;
 
-//add
-import com.termux.x11.controller.winhandler.WinHandler;
-
 import java.util.Set;
 import java.util.regex.PatternSyntaxException;
 
@@ -81,9 +78,6 @@ public class LorieView extends SurfaceView implements InputStub {
     private float inputSourceLeft = 0.f, inputSourceTop = 0.f;
     private float inputSourceWidth = 0.f, inputSourceHeight = 0.f;
     private boolean dimensionsFrozen = false;
-    //add
-    protected WinHandler winHandler;
-    
     boolean commitedText = false;
     private final InputConnection mConnection = new BaseInputConnection(this, false) {
         private CharSequence currentComposingText = null;
@@ -110,14 +104,6 @@ public class LorieView extends SurfaceView implements InputStub {
                 }
             }
             return false;
-        }
-//add
-        public void setWinHandler(WinHandler winHandler) {
-            this.winHandler = winHandler;
-        }
-
-        public WinHandler getWinHandler() {
-            return winHandler;
         }
 
         @Override
