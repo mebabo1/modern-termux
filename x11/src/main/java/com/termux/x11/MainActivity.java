@@ -1507,33 +1507,19 @@ public void onBackPressed() {
     }
 }
 
-    void initInputControls() {
-        mInputControlsView = new InputControlsView(this);
-        mInputControlsView.setVisibility(View.GONE);
-        ((ViewGroup) frm.getParent()).addView(mInputControlsView);
-        makeSureHelpersAreVisibleAndInScreenBounds();
-        showInputControls(prefs.showInputControls.get());
+public void showInputControlsDialog() {
+    // Use the existing method from LoriePreferences
+    if (this instanceof LoriePreferences) {
+        super.showInputControlsDialog();
+    } else {
+        // Fallback if needed
+        if (inputControlsView != null) {
+            // Show the input controls directly
+            inputControlsView.setVisibility(View.VISIBLE);
+            Toast.makeText(this, "Input controls enabled", Toast.LENGTH_SHORT).show();
+        }
     }
-
-    private void loadActiveControlsProfile() {
-        int id = prefs.activeControlsProfile.get();
-        mInputControlsView.setProfile(id > 0 ? new InputControlsManager(this).getProfile(id) : null);
-    }
-
-    void showInputControls(boolean show) {
-        loadActiveControlsProfile();
-        mInputControlsView.setVisibility(show && mInputControlsView.getProfile() != null && getLorieView().connected() ? View.VISIBLE : View.GONE);
-    }
-
-    public void toggleInputControls() {
-        boolean show = mInputControlsView.getVisibility() != View.VISIBLE;
-        showInputControls(show);
-        prefs.showInputControls.put(show);
-    }
-
-    public WinHandler getWinHandler() {
-        return winHandler;
-    }
+}
 
     public interface TermuxActivityListener {
         void openSoftwareKeyboard();
@@ -1551,7 +1537,7 @@ public void onBackPressed() {
 
             @Override
             public void opencontroller() {
-                toggleInputControls();
+                showInputControlsDialog();
             }
 
             @Override
