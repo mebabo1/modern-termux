@@ -117,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
     private DrawerLayout drawerLayout;
     protected TermuxActivityListener termuxActivityListener;
     public WinHandler winHandler;
+    private InputControlsView mInputControlsView;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
