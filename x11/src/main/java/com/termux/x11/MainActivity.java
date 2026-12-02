@@ -101,8 +101,10 @@ import android.preference.PreferenceManager;
 
 import java.util.concurrent.Executors;
 
-import com.termux.x11.controller.widget.InputControlsView;
 import com.termux.x11.controller.inputcontrols.InputControlsManager;
+import com.termux.x11.controller.widget.InputControlsView;
+import com.termux.x11.controller.widget.TouchpadView;
+import com.termux.x11.controller.winhandler.TaskManagerDialog;
 import com.termux.x11.controller.winhandler.WinHandler;
 
 @Keep @SuppressLint("ApplySharedPref")
@@ -117,7 +119,6 @@ public class MainActivity extends AppCompatActivity {
     private DrawerLayout drawerLayout;
     protected TermuxActivityListener termuxActivityListener;
     public WinHandler winHandler;
-    private InputControlsView mInputControlsView;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -462,7 +463,7 @@ public class MainActivity extends AppCompatActivity {
         onPreferencesChanged("");
 
         toggleExtraKeys(false, false);
-        initInputControls();
+        setupInputController();
         checkConnectedControllers();
 
         initStylusAuxButtons();
@@ -537,6 +538,52 @@ public boolean isWineRunning() {
     } catch (Exception e) {
         return false;
     }
+}
+
+@Override
+public boolean dispatchTouchEvent(MotionEvent ev) {
+    Log.d("MainActivity", "dispatchTouchEvent - Action: " + 
+          MotionEvent.actionToString(ev.getAction()));
+    
+    // Don't handle touches when drawer is open
+    if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+        return super.dispatchTouchEvent(ev);
+    }
+    
+    // If input controls are visible and have a profile, let them try to handle it first
+    if (inputControlsView != null && 
+        inputControlsView.getVisibility() == View.VISIBLE &&
+        inputControlsView.getProfile() != null) {
+        
+        // Check if touch is within input controls bounds
+        int[] location = new int[2];
+        inputControlsView.getLocationOnScreen(location);
+        
+        float x = ev.getRawX();
+        float y = ev.getRawY();
+        
+        if (x >= location[0] && x <= location[0] + inputControlsView.getWidth() &&
+            y >= location[1] && y <= location[1] + inputControlsView.getHeight()) {
+            
+            // Convert to view coordinates
+            float viewX = x - location[0];
+            float viewY = y - location[1];
+            
+            MotionEvent adjustedEvent = MotionEvent.obtain(ev);
+            adjustedEvent.setLocation(viewX, viewY);
+            
+            boolean handled = inputControlsView.handleTouchEvent(adjustedEvent);
+            adjustedEvent.recycle();
+            
+            if (handled) {
+                Log.d("MainActivity", "Input controls handled touch in dispatchTouchEvent");
+                return true;
+            }
+        }
+    }
+    
+    // If not handled by input controls, pass to normal touch handling
+    return super.dispatchTouchEvent(ev);
 }
     //end
 
@@ -941,9 +988,7 @@ public boolean isWineRunning() {
         findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get()) && getLorieView().connected() ? View.VISIBLE : View.GONE);
         showMouseAuxButtons(prefs.showMouseHelper.get());
         showStylusAuxButtons(prefs.showStylusClickOverride.get());
-//add
-        showInputControls(prefs.showInputControls.get());
-//end
+
         getTerminalToolbarViewPager().setAlpha(isInPictureInPictureMode ? 0.f : prefs.adjustHeightForEK.get() ? 1.f : ((float) prefs.opacityEKBar.get())/100);
 
         lorieView.requestLayout();
@@ -1519,6 +1564,28 @@ public void showInputControlsDialog() {
             Toast.makeText(this, "Input controls enabled", Toast.LENGTH_SHORT).show();
         }
     }
+}
+
+private void setupInputController() {
+        xServer = getLorieView();
+        globalCursorSpeed = 1.0f;
+        touchpadView = new TouchpadView(this, xServer);
+        touchpadView.setSensitivity(globalCursorSpeed);
+        touchpadView.setVisibility(View.GONE);
+//        touchpadView.setBackground(getDrawable(R.drawable.touchpad_background));
+        frm.addView(touchpadView);
+
+        inputControlsView = new InputControlsView(this);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
+        inputControlsView.setOverlayOpacity(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY));
+        inputControlsView.setTouchpadView(touchpadView);
+        inputControlsView.setXServer(xServer);
+        inputControlsView.setVisibility(View.GONE);
+        frm.addView(inputControlsView);
+        inputControlsManager = new InputControlsManager(this);
+       // String shortcutPath = getIntent().getStringExtra("shortcut_path");
+       // container = new Container(0);
+        
 }
 
     public interface TermuxActivityListener {
