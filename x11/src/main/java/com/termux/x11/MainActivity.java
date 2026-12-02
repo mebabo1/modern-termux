@@ -1678,27 +1678,23 @@ public void showInputControlsDialog() {
     }
 }
 
-private void setupInputController() {
-        xServer = getLorieView();
+    private void setupInputController() {
+        prefs.xServer = getLorieView();
         globalCursorSpeed = 1.0f;
-        touchpadView = new TouchpadView(this, xServer);
+        touchpadView = new TouchpadView(this, prefs.xServer);
         touchpadView.setSensitivity(globalCursorSpeed);
         touchpadView.setVisibility(View.GONE);
-//        touchpadView.setBackground(getDrawable(R.drawable.touchpad_background));
         frm.addView(touchpadView);
 
         inputControlsView = new InputControlsView(this);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         inputControlsView.setOverlayOpacity(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY));
         inputControlsView.setTouchpadView(touchpadView);
-        inputControlsView.setXServer(xServer);
+        inputControlsView.setXServer(prefs.xServer);
         inputControlsView.setVisibility(View.GONE);
         frm.addView(inputControlsView);
         inputControlsManager = new InputControlsManager(this);
-       // String shortcutPath = getIntent().getStringExtra("shortcut_path");
-       // container = new Container(0);
-        
-}
+    }
 
     public interface TermuxActivityListener {
         void openSoftwareKeyboard();
