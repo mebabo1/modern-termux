@@ -991,7 +991,7 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
         }
     }
 //add
-    protected LorieView xServer;
+    public LorieView xServer;
     protected InputControlsManager inputControlsManager;
     protected InputControlsView inputControlsView;
     protected TouchpadView touchpadView;
