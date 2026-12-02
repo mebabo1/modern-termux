@@ -450,7 +450,7 @@ public class MainActivity extends AppCompatActivity {
         onPreferencesChanged("");
 
         toggleExtraKeys(false, false);
-        setupInputController();
+        initInputControls();
         checkConnectedControllers();
 
         initStylusAuxButtons();
@@ -1493,7 +1493,7 @@ public void onBackPressed() {
     }
 }
 
-    protected void showInputControls() {
+    protected void initInputControls() {
         mInputControlsView = new InputControlsView(this);
         mInputControlsView.setVisibility(View.GONE);
         ((ViewGroup) frm.getParent()).addView(mInputControlsView);
@@ -1537,7 +1537,7 @@ public void onBackPressed() {
 
             @Override
             public void opencontroller() {
-                showInputControlsDialog();
+                showInputControls();
             }
 
             @Override
