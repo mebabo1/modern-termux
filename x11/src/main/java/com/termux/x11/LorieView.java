@@ -112,8 +112,8 @@ public class LorieView extends SurfaceView implements InputStub {
             return false;
         }
 //add
-        public void setWinHandler(WinHandler handler) {
-            this.winHandler = handler;
+        public void setWinHandler(WinHandler winHandler) {
+            this.winHandler = winHandler;
         }
 
         public WinHandler getWinHandler() {
