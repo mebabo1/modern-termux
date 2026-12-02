@@ -26,6 +26,7 @@ import com.termux.x11.controller.inputcontrols.ExternalControllerBinding;
 import com.termux.x11.controller.inputcontrols.GamepadState;
 import com.termux.x11.controller.math.Mathf;
 import com.termux.x11.controller.winhandler.WinHandler;
+import com.termux.x11.LorieView;
 
 import java.io.IOException;
 import java.io.InputStream;
