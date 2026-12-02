@@ -1551,7 +1551,7 @@ public void onBackPressed() {
 
             @Override
             public void opencontroller() {
-                showInputControls();
+                toggleInputControls();
             }
 
             @Override
