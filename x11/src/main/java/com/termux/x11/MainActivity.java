@@ -1507,7 +1507,7 @@ public void onBackPressed() {
     }
 }
 
-    protected void initInputControls() {
+    void initInputControls() {
         mInputControlsView = new InputControlsView(this);
         mInputControlsView.setVisibility(View.GONE);
         ((ViewGroup) frm.getParent()).addView(mInputControlsView);
