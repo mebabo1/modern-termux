@@ -54,20 +54,26 @@
             </intent-filter>
         </activity>
         <activity
-            android:theme="@style/Theme.AppCompat.DayNight"
             android:name="com.termux.x11.controller.ControlsEditorActivity"
-            android:taskAffinity=".ControlsEditorActivity"
-            android:supportsPictureInPicture="false"
-            android:resizeableActivity="true"
-            android:exported="false" />
+            android:exported="false"
+            
+            android:screenOrientation="sensor"
+            android:theme="@style/AppTheme"/>
+
         <activity
-            android:theme="@style/Theme.AppCompat.DayNight"
-            android:name="com.termux.x11.controller.InputControlsActivity"
-            android:taskAffinity=".InputControlsActivity"
-            android:label="@string/lorie_input_controls"
-            android:supportsPictureInPicture="false"
-            android:resizeableActivity="true"
-            android:exported="false" />
+            android:name="com.termux.x11.controller.ExternalControllerBindingsActivity"
+            android:exported="false"
+            
+            android:screenOrientation="sensor"
+            android:theme="@style/AppTheme"/>
+
+        <activity
+            android:name="com.termux.x11.controller.InputControllerActivity"
+            android:exported="false"
+            
+            android:screenOrientation="sensor"
+            android:theme="@style/AppTheme"/>
+
 	    <meta-data android:name="android.allow_multiple_resumed_activities" android:value="true" />
 
         <receiver android:name=".LoriePreferences$Receiver" android:exported="true" tools:ignore="ExportedReceiver" android:enabled="true">
