@@ -13,8 +13,8 @@ import android.view.MotionEvent;
 import androidx.core.graphics.ColorUtils;
 
 import com.termux.x11.controller.widget.InputControlsView;
-import com.termux.x11.controller.core.Bitmask
-import com.termux.x11.controller.core.CubicBezierInterpolator
+import com.termux.x11.controller.core.Bitmask;
+import com.termux.x11.controller.core.CubicBezierInterpolator;
 
 import org.json.JSONArray;
 import org.json.JSONException;
