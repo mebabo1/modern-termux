@@ -73,49 +73,67 @@ public class LorieView extends SurfaceView implements InputStub {
 //add
     public final Keyboard keyboard = Keyboard.createKeyboard(this);
     public final Pointer pointer = new Pointer(this);
-    final public InputDeviceManager inputDeviceManager = new InputDeviceManager(this);
-    public ScreenInfo screenInfo;
+    public final InputDeviceManager inputDeviceManager = new InputDeviceManager(this);
+    public final ScreenInfo screenInfo = new ScreenInfo(this);
     public CursorLocker cursorLocker;
     public WinHandler winHandler;
 
-    public void setWinHandler(WinHandler handler) {
-        this.winHandler = handler;
+    public void setWinHandler(WinHandler handler) { this.winHandler = handler; }
+    public WinHandler getWinHandler() { return winHandler; }
+
+    public boolean isFullscreen() { return true; }
+    public int getScreenWidth()  { return p.x; }
+    public int getScreenHeight() { return p.y; }
+
+/** Public bridge for external callers (EmbeddedX11Controller) that need to
+ *  fire a window-change with an explicit size rather than the current one. */
+    public void sendWindowChangeExternal(int width, int height, int framerate, String name) {
+        sendWindowChange(mNativeContext, width, height, framerate, name);
+    }
+    // ─────────────────────────────────────────────────────────────────────
+    // Winlator-compat injection API (called by controller/** and by
+    // InputControlsView via Controls.dispatchGamepad*)
+    // ─────────────────────────────────────────────────────────────────────
+    public void injectPointerMove(int x, int y)                    { pointer.moveTo(x, y); }
+    public void injectPointerMoveDelta(int dx, int dy)             { pointer.moveDelta(dx, dy); }
+    public void injectPointerButtonPress(Pointer.Button b)         { pointer.setButton(b, true); }
+    public void injectPointerButtonRelease(Pointer.Button b)       { pointer.setButton(b, false); }
+
+    public void injectKeyPress(XKeycode xKeycode)                  { injectKeyPress(xKeycode, 0); }
+    public void injectKeyPress(XKeycode xKeycode, int keysym)      { keyboard.setKeyPress(xKeycode.id, keysym); }
+    public void injectKeyRelease(XKeycode xKeycode)                { keyboard.setKeyRelease(xKeycode.id); }
+
+    public void injectText(String text) {
+        if (text == null || text.isEmpty()) return;
+        sendTextEvent(text.getBytes(UTF_8));
     }
 
-    public WinHandler getWinHandler() {
-        return winHandler;
-    }
-
-
-@Override
-public boolean onGenericMotionEvent(MotionEvent event) {
-    if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
-        float vScroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
-        float hScroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL);
-
-        if (vScroll != 0 || hScroll != 0) {
-            if (vScroll > 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
-            } else if (vScroll < 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
+    /** Mouse-wheel / gamepad-trigger scroll → X11 buttons 4/5/6/7. */
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if ((event.getSource() & InputDevice.SOURCE_CLASS_POINTER) != 0) {
+            float v = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            float h = event.getAxisValue(MotionEvent.AXIS_HSCROLL);
+            if (v != 0 || h != 0) {
+                if (v > 0) {
+                    injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
+                    injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
+                } else if (v < 0) {
+                    injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
+                    injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
+                }
+                if (h > 0) {
+                    injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
+                    injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
+                } else if (h < 0) {
+                    injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
+                    injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
+                }
+                return true;
             }
-
-            if (hScroll > 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_RIGHT);
-            } else if (hScroll < 0) {
-                injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
-                injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_CLICK_LEFT);
-            }
-
-            return true;
         }
+        return super.onGenericMotionEvent(event);
     }
-
-    return super.onGenericMotionEvent(event);
-}
 
     public interface Callback {
         void inputTransformChanged(int screenWidth, int screenHeight, Matrix inputTransform);
