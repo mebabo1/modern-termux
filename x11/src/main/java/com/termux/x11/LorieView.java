@@ -82,7 +82,7 @@ public class LorieView extends SurfaceView implements InputStub {
     private float inputSourceWidth = 0.f, inputSourceHeight = 0.f;
     private boolean dimensionsFrozen = false;
     //add
-    public WinHandler winHandler;
+    protected WinHandler winHandler;
     
     boolean commitedText = false;
     private final InputConnection mConnection = new BaseInputConnection(this, false) {
