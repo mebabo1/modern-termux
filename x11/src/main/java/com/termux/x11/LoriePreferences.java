@@ -83,10 +83,7 @@ import java.util.regex.PatternSyntaxException;
 public class LoriePreferences extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     static final String ACTION_PREFERENCES_CHANGED = "com.termux.x11.ACTION_PREFERENCES_CHANGED";
     private Prefs prefs;
-//add
-    public final BooleanPreference showInputControls = new BooleanPreference("showInputControls", false);
-    public final IntPreference activeControlsProfile = new IntPreference("activeControlsProfile", 0);
-//end
+
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @SuppressLint("UnspecifiedRegisterReceiverFlag")
         @Override
