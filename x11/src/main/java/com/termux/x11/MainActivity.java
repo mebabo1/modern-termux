@@ -593,8 +593,15 @@ public class MainActivity extends AppCompatActivity {
         findViewById(android.R.id.content).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> makeSureHelpersAreVisibleAndInScreenBounds());
     }
 
-    // add
- //////////// gamepad 
+// add
+public static final int OPEN_FILE_REQUEST_CODE = 102;
+
+public InputControlsView inputControlsView;
+public WinHandler winHandler;
+
+public InputControlsView   getInputControlsView()   { return inputControlsView; }
+public WinHandler          getWinHandler()          { return winHandler; }
+
 private void checkConnectedControllers() {
     int[] deviceIds = InputDevice.getDeviceIds();
     for (int id : deviceIds) {
