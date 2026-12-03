@@ -473,10 +473,11 @@ public class InputControlsView extends View {
         if (binding.isGamepad()) {
             WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
             GamepadState state = profile.getGamepadState();
+*/
     public void handleInputEvent(Binding binding, boolean isActionDown, float offset) {
         handleInputEvent(null, binding, isActionDown, offset);
     }
-*/
+
     public void handleInputEvent(ExternalController controller, Binding binding, boolean isActionDown, float offset) {
         handleInputEvent(controller, binding, isActionDown, offset, true);
     }
