@@ -464,11 +464,15 @@ public class InputControlsView extends View {
         }
         return false;
     }
-/*
+
     public void handleInputEvent(Binding binding, boolean isActionDown) {
-        handleInputEvent(binding, isActionDown, 0);
+        handleInputEvent(null, binding, isActionDown, 0);
     }
 
+    public void handleInputEvent(ExternalController controller, Binding binding, boolean isActionDown) {
+        handleInputEvent(controller, binding, isActionDown, 0);
+    }
+/*
     public void handleInputEvent(Binding binding, boolean isActionDown, float offset) {
         if (binding.isGamepad()) {
             WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
