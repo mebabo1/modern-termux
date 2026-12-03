@@ -992,10 +992,7 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
     }
 
 //add
-    public void setPrefs(Prefs prefs) {
-        this.prefs = prefs;
-    }
-    public LorieView xServer;
+    protected LorieView xServer;
     protected InputControlsManager inputControlsManager;
     protected InputControlsView inputControlsView;
     protected TouchpadView touchpadView;
