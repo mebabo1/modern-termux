@@ -1678,13 +1678,13 @@ public void onBackPressed() {
 public void showInputControlsDialogrun() {
     try {
         showInputControlsDialog();
+    } catch (Exception e) {
         if (inputControlsView != null) {
             inputControlsView.setVisibility(View.VISIBLE);
             Toast.makeText(this, "Input controls enabled", Toast.LENGTH_SHORT).show();
         }
     }
 }
-
     private void setupInputController() {
         xServer = getLorieView();
         globalCursorSpeed = 1.0f;
