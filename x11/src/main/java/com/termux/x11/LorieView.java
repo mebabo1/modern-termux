@@ -74,7 +74,7 @@ public class LorieView extends SurfaceView implements InputStub {
     public final Keyboard keyboard = Keyboard.createKeyboard(this);
     public final Pointer pointer = new Pointer(this);
     public final InputDeviceManager inputDeviceManager = new InputDeviceManager(this);
-    public final ScreenInfo screenInfo = new ScreenInfo(this);
+    public ScreenInfo screenInfo;
     public CursorLocker cursorLocker;
     public WinHandler winHandler;
 
