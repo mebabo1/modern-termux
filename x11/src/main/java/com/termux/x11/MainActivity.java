@@ -461,7 +461,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
-
+/*
         // add Set up proper touch handling on the FrameLayout
         frm.setOnTouchListener(new View.OnTouchListener() {
         @Override
@@ -554,7 +554,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
     });
-        
+*/        
         lorieView.setOnGenericMotionListener((v, e) -> {
             if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
             // Send to Wine if running
@@ -661,7 +661,7 @@ public boolean isWineRunning() {
         return false;
     }
 }
-/*
+
 @Override
 public boolean dispatchTouchEvent(MotionEvent ev) {
     Log.d("MainActivity", "dispatchTouchEvent - Action: " + 
@@ -707,8 +707,8 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
     // If not handled by input controls, pass to normal touch handling
     return super.dispatchTouchEvent(ev);
 }
-*/
-    //end
+
+//end
 
     @Override
     protected void onNewIntent(Intent intent) {
