@@ -1679,6 +1679,12 @@ public void showInputControlsDialog() {
 }
 
     private void setupInputController() {
+        if (prefs == null) {
+            prefs = new Prefs(this);
+        }
+        if (loriePreferences != null) {
+            loriePreferences.setPrefs(prefs);
+        }
         prefs.xServer = getLorieView();
         globalCursorSpeed = 1.0f;
         touchpadView = new TouchpadView(this, prefs.xServer);
