@@ -367,7 +367,6 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
         findViewById(R.id.displays_button).setOnClickListener((l) -> {
         if (drawerLayout == null) return;
-
             if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.closeDrawer(GravityCompat.START);
             } else {
@@ -380,40 +379,8 @@ public class MainActivity extends AppCompatActivity {
 
         mInputHandler = new TouchInputHandler(this, new InputEventSender(this, lorieView));
         mLorieKeyListener = (v, k, e) -> {
-           //add
-            if (e.getDevice() == null) {
-                return mInputHandler.sendKeyEvent(e);
-            }
-           //end
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
-
-            // add gamepad and touch 
-            if (!isIgnoredDevice(dev) && isGamepadConnected()) {
-                InputDevice device = e.getDevice();
-    
-              //Toast.makeText(this,"Handled Key: " + KeyEvent.keyCodeToString(e.getKeyCode()),Toast.LENGTH_SHORT).show();    
-              // Toast.makeText(this, "Handled:=" + e, Toast.LENGTH_SHORT).show();
-              // inputControlsView.dispatchKeyEvent(e);
-
-              boolean handledByWine = false;
-              boolean handledByX11 = false;
-              boolean handledByInputHandler = false;
-
-              if (isWineRunning()) {
-                  winHandler.onKeyEvent(e); // usually no return value
-                  handledByWine = true;
-               }
-
-               // call X11
-               handledByX11 = inputControlsView.dispatchKeyEvent(e);
-               // call Termux fallback input        
-               handledByInputHandler = mInputHandler.sendKeyEvent(e);
-               // Debug toast if needed
-               //Toast.makeText(this, "Handled: wine=" + handledByWine + " x11=" + handledByX11 + " fallback=" + handledByInputHandler, Toast.LENGTH_SHORT).show();       
-               return handledByWine || handledByX11 || handledByInputHandler;
-            }
-            //end
 
             // Do not steal dedicated buttons from a full external keyboard.
             if (useTermuxEKBarBehaviour && mExtraKeys != null && (dev == null || dev.isVirtual()))
@@ -461,100 +428,29 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
-/*
-        // add Set up proper touch handling on the FrameLayout
-        frm.setOnTouchListener(new View.OnTouchListener() {
-        @Override
-        public boolean onTouch(View v, MotionEvent event) {
-            Log.d("TouchFix", "FrameLayout touch - Action: " + 
-                  MotionEvent.actionToString(event.getAction()) +
-                  " at (" + event.getX() + ", " + event.getY() + ")");
-            
-            // Don't handle touches when drawer is open
-            if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                return false;
+
+        // add
+        if (!isIgnoredDevice(dev) && isGamepadConnected()) {
+            InputDevice device = e.getDevice();
+
+            boolean handledByWine = false;
+            boolean handledByX11 = false;
+            boolean handledByInputHandler = false;
+
+            if (isWineRunning()) {
+                winHandler.onKeyEvent(e); // usually no return value
+                handledByWine = true;
             }
-            
-            // If input controls are visible and should handle this touch
-            if (inputControlsView != null && 
-                inputControlsView.getVisibility() == View.VISIBLE &&
-                inputControlsView.getProfile() != null) {
-                
-                // Get locations of views for coordinate conversion
-                int[] viewLocation = new int[2];
-                inputControlsView.getLocationOnScreen(viewLocation);
-                int[] frameLocation = new int[2];
-                frm.getLocationOnScreen(frameLocation);
-                
-                // Calculate adjusted coordinates
-                float x = event.getX() - (viewLocation[0] - frameLocation[0]);
-                float y = event.getY() - (viewLocation[1] - frameLocation[1]);
-                
-                // Create adjusted event
-                MotionEvent adjustedEvent = MotionEvent.obtain(event);
-                adjustedEvent.setLocation(x, y);
-                
-                // Let input controls try to handle it
-                boolean handled = inputControlsView.handleTouchEvent(adjustedEvent);
-                adjustedEvent.recycle();
-                
-                if (handled) {
-                    Log.d("TouchFix", "Input controls handled touch");
-                    return true;
-                }
-            }
-            
-            // If not handled by input controls, pass to LorieView
-            if (mInputHandler != null && lorieView != null) {
-                return mInputHandler.handleTouchEvent(lorieView, lorieView, event);
-            }
-            
-            return false;
+
+            // call X11
+            handledByX11 = inputControlsView.dispatchKeyEvent(e);
+            // call Termux fallback input        
+            handledByInputHandler = mInputHandler.sendKeyEvent(e);
+            // Debug toast if needed
+            //Toast.makeText(this, "Handled: wine=" + handledByWine + " x11=" + handledByX11 + " fallback=" + handledByInputHandler, Toast.LENGTH_SHORT).show();       
+            return handledByWine || handledByX11 || handledByInputHandler;
         }
-    });
-    
-    // Set up direct touch handling for LorieView
-    lorieView.setOnTouchListener(new View.OnTouchListener() {
-        @Override
-        public boolean onTouch(View v, MotionEvent event) {
-            Log.d("TouchFix", "LorieView direct touch - Action: " + 
-                  MotionEvent.actionToString(event.getAction()));
-            
-            // Don't handle touches when drawer is open
-            if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                return false;
-            }
-            
-            // If input controls are visible, let frame layout handle it
-            if (inputControlsView != null && 
-                inputControlsView.getVisibility() == View.VISIBLE &&
-                inputControlsView.getProfile() != null) {
-                return false;
-            }
-            
-            // Handle normal LorieView touch
-            if (mInputHandler != null) {
-                return mInputHandler.handleTouchEvent(v, v, event);
-            }
-            return false;
-        }
-    });
-    
-    // Set up hover listener for mouse support
-    lorieView.setOnHoverListener(new View.OnHoverListener() {
-        @Override
-        public boolean onHover(View v, MotionEvent event) {
-            if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                return false;
-            }
-            
-            if (mInputHandler != null) {
-                return mInputHandler.handleTouchEvent(v, v, event);
-            }
-            return false;
-        }
-    });
-*/        
+
         lorieView.setOnGenericMotionListener((v, e) -> {
             if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
             // Send to Wine if running
@@ -622,7 +518,6 @@ private void checkConnectedControllers() {
     }
 }
 
- /// check fingerprint sensors that acts like gamepad
  private boolean isIgnoredDevice(InputDevice device) {
     if (device == null) return true;
 
@@ -707,7 +602,6 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
     // If not handled by input controls, pass to normal touch handling
     return super.dispatchTouchEvent(ev);
 }
-
 //end
 
     @Override
