@@ -463,7 +463,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // add Set up proper touch handling on the FrameLayout
-        /*
         frm.setOnTouchListener(new View.OnTouchListener() {
         @Override
         public boolean onTouch(View v, MotionEvent event) {
@@ -555,7 +554,6 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
     });
-*/
         
         lorieView.setOnGenericMotionListener((v, e) -> {
             if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
