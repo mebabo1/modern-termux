@@ -1679,15 +1679,10 @@ public void showInputControlsDialog() {
 }
 
     private void setupInputController() {
-        if (prefs == null) {
-            prefs = new Prefs(this);
-        }
-        if (loriePreferences != null) {
-            loriePreferences.setPrefs(prefs);
-        }
-        prefs.xServer = getLorieView();
+
+        xServer = getLorieView();
         globalCursorSpeed = 1.0f;
-        touchpadView = new TouchpadView(this, prefs.xServer);
+        touchpadView = new TouchpadView(this, xServer);
         touchpadView.setSensitivity(globalCursorSpeed);
         touchpadView.setVisibility(View.GONE);
         frm.addView(touchpadView);
@@ -1696,7 +1691,7 @@ public void showInputControlsDialog() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         inputControlsView.setOverlayOpacity(preferences.getFloat("overlay_opacity", InputControlsView.DEFAULT_OVERLAY_OPACITY));
         inputControlsView.setTouchpadView(touchpadView);
-        inputControlsView.setXServer(prefs.xServer);
+        inputControlsView.setXServer(xServer);
         inputControlsView.setVisibility(View.GONE);
         frm.addView(inputControlsView);
         inputControlsManager = new InputControlsManager(this);
