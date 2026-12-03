@@ -235,9 +235,18 @@ public class InputControlsFragment extends Fragment {
         values.add("-- "+getString(R.string.select_profile)+" --");
 
         int selectedPosition = 0;
+        /*
         for (int i = 0; i < profiles.size(); i++) {
             ControlsProfile profile = profiles.get(i);
             if (profile == currentProfile) selectedPosition = i + 1;
+            values.add(profile.getName());
+        }
+        */
+        for (int i = 0; i < profiles.size(); i++) {
+            ControlsProfile profile = profiles.get(i);
+            if (currentProfile != null && profile.id == currentProfile.id) {
+                selectedPosition = i + 1;
+            }
             values.add(profile.getName());
         }
 
