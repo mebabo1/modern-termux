@@ -494,7 +494,6 @@ public class InputControlsView extends View {
                     stateChanged = state.isPressed(buttonIdx) != isActionDown;
                     if (stateChanged) state.setPressed(buttonIdx, isActionDown);
                 }
-            }
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
                 state.thumbLY = isActionDown ? offset : 0;
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
