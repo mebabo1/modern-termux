@@ -1783,14 +1783,6 @@ public void hideInputControls() {
     touchpadView.setVisibility(View.GONE);
     inputControlsView.invalidate();
 }
-
-    public WinHandler getWinHandler() {
-        return winHandler;
-    }
-
-    public InputControlsView getInputControlsView() {
-        return inputControlsView;
-    }
 //end
 
     public interface TermuxActivityListener {
