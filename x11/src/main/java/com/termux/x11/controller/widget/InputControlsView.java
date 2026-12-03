@@ -464,7 +464,7 @@ public class InputControlsView extends View {
         }
         return false;
     }
-
+/*
     public void handleInputEvent(Binding binding, boolean isActionDown) {
         handleInputEvent(binding, isActionDown, 0);
     }
@@ -472,6 +472,20 @@ public class InputControlsView extends View {
     public void handleInputEvent(Binding binding, boolean isActionDown, float offset) {
         if (binding.isGamepad()) {
             WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
+            GamepadState state = profile.getGamepadState();
+    public void handleInputEvent(Binding binding, boolean isActionDown, float offset) {
+        handleInputEvent(null, binding, isActionDown, offset);
+    }
+*/
+    public void handleInputEvent(ExternalController controller, Binding binding, boolean isActionDown, float offset) {
+        handleInputEvent(controller, binding, isActionDown, offset, true);
+    }
+
+    public void handleInputEvent(ExternalController controller, Binding binding, boolean isActionDown, float offset, boolean sendUpdate) {
+        if (binding == Binding.NONE) return;
+
+        WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
+        if (binding.isGamepad()) {
             GamepadState state = profile.getGamepadState();
             /*
             int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
