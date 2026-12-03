@@ -139,10 +139,11 @@ public class LorieView extends SurfaceView implements InputStub {
         void inputTransformChanged(int screenWidth, int screenHeight, Matrix inputTransform);
     }
 //add
+    /*
     interface PixelFormat {
         int BGRA_8888 = 5; // Stands for HAL_PIXEL_FORMAT_BGRA_8888
     }
-//
+    */
     private ClipboardManager clipboard;
     private long lastClipboardTimestamp = System.currentTimeMillis();
     private long mNativeContext;
