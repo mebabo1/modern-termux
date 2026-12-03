@@ -119,6 +119,11 @@ public class MainActivity extends AppCompatActivity {
     protected TermuxActivityListener termuxActivityListener;
     public WinHandler winHandler;
     public InputControlsView inputControlsView;
+    public InputControlsManager inputControlsManager;
+    public LorieView xServer;
+    public TouchpadView touchpadView;
+    public static final int OPEN_FILE_REQUEST_CODE = 102;
+    public float globalCursorSpeed = 1.0f;
 //end
     TouchInputHandler mInputHandler;
     protected ICmdEntryInterface service = null;
@@ -1633,10 +1638,7 @@ private void showPreferencesInDrawer() {
 }
 // 1503
 private long backPressedTime = 0;
-public LorieView xServer;
-public TouchpadView touchpadView;
-public static final int OPEN_FILE_REQUEST_CODE = 102;
-public float globalCursorSpeed = 1.0f;
+
 @Override
 public void onBackPressed() {
     if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
