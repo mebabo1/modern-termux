@@ -473,10 +473,28 @@ public class InputControlsView extends View {
         if (binding.isGamepad()) {
             WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
             GamepadState state = profile.getGamepadState();
+            /*
             int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
             if (buttonIdx <= 11) {
                 state.setPressed(buttonIdx, isActionDown);
-//                if (winHandler != null) winHandler.saveGamepadState(state);
+            */
+            int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
+            if (buttonIdx <= ExternalController.IDX_BUTTON_R2) {
+                if (buttonIdx == ExternalController.IDX_BUTTON_L2) {
+                    float value = isActionDown ? (offset != 0 ? offset : 1.0f) : 0f;
+                    stateChanged = Float.compare(state.triggerL, value) != 0;
+                    state.triggerL = value;
+                }
+                else if (buttonIdx == ExternalController.IDX_BUTTON_R2) {
+                    float value = isActionDown ? (offset != 0 ? offset : 1.0f) : 0f;
+                    stateChanged = Float.compare(state.triggerR, value) != 0;
+                    state.triggerR = value;
+                }
+                else {
+                    stateChanged = state.isPressed(buttonIdx) != isActionDown;
+                    if (stateChanged) state.setPressed(buttonIdx, isActionDown);
+                }
+            }
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
                 state.thumbLY = isActionDown ? offset : 0;
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
