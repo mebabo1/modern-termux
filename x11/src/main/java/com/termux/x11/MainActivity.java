@@ -366,7 +366,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.help_button).setOnClickListener((l) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/termux/termux-x11/blob/master/README.md#running-graphical-applications"))));
         findViewById(R.id.exit_button).setOnClickListener((l) -> finish());
         findViewById(R.id.displays_button).setOnClickListener((l) -> {
-            if (drawerLayout == null) return;
+        if (drawerLayout == null) return;
 
             if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.closeDrawer(GravityCompat.START);
@@ -463,6 +463,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // add Set up proper touch handling on the FrameLayout
+        /*
         frm.setOnTouchListener(new View.OnTouchListener() {
         @Override
         public boolean onTouch(View v, MotionEvent event) {
@@ -554,7 +555,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
     });
-
+*/
         
         lorieView.setOnGenericMotionListener((v, e) -> {
             if (!isIgnoredDevice(e.getDevice()) && isGamepadConnected() && (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
@@ -662,7 +663,7 @@ public boolean isWineRunning() {
         return false;
     }
 }
-
+/*
 @Override
 public boolean dispatchTouchEvent(MotionEvent ev) {
     Log.d("MainActivity", "dispatchTouchEvent - Action: " + 
@@ -708,6 +709,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
     // If not handled by input controls, pass to normal touch handling
     return super.dispatchTouchEvent(ev);
 }
+*/
     //end
 
     @Override
