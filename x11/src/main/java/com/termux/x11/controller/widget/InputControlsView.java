@@ -315,22 +315,58 @@ public class InputControlsView extends View {
     }
 
     private void processJoystickInput(ExternalController controller) {
-        ExternalControllerBinding controllerBinding;
-        final int[] axes = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y};
-        final float[] values = {controller.state.thumbLX, controller.state.thumbLY, controller.state.thumbRX, controller.state.thumbRY, controller.state.getDPadX(), controller.state.getDPadY()};
+        final int[] axes = {
+                MotionEvent.AXIS_X, MotionEvent.AXIS_Y,
+                MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
+                MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y
+        };
+        final float[] values = {
+                controller.state.thumbLX, controller.state.thumbLY,
+                controller.state.thumbRX, controller.state.thumbRY,
+                controller.state.getDPadX(), controller.state.getDPadY()
+        };
 
-        for (byte i = 0; i < axes.length; i++) {
-            if (Math.abs(values[i]) > ControlElement.STICK_DEAD_ZONE) {
-                controllerBinding = controller.getControllerBinding(ExternalControllerBinding.getKeyCodeForAxis(axes[i], Mathf.sign(values[i])));
-                if (controllerBinding != null)
-                    handleInputEvent(controllerBinding.getBinding(), true, values[i]);
+        for (int i = 0; i < axes.length; i++) {
+            float value = values[i];
+            if (Math.abs(value) > ControlElement.STICK_DEAD_ZONE) {
+                byte sign = Mathf.sign(value);
+                int keyCode = ExternalControllerBinding.getKeyCodeForAxis(axes[i], sign);
+                ExternalControllerBinding controllerBinding = controller.getControllerBinding(keyCode);
+                if (controllerBinding != null) {
+                    handleInputEvent(controller, controllerBinding.getBinding(), true, value, false);
+                }
             } else {
-                controllerBinding = controller.getControllerBinding(ExternalControllerBinding.getKeyCodeForAxis(axes[i], (byte) 1));
-                if (controllerBinding != null)
-                    handleInputEvent(controllerBinding.getBinding(), false, values[i]);
-                controllerBinding = controller.getControllerBinding(ExternalControllerBinding.getKeyCodeForAxis(axes[i], (byte) -1));
-                if (controllerBinding != null)
-                    handleInputEvent(controllerBinding.getBinding(), false, values[i]);
+                // Handle releasing the bindings when the axis returns to deadzone
+                for (byte sign = -1; sign <= 1; sign += 2) {
+                    int keyCode = ExternalControllerBinding.getKeyCodeForAxis(axes[i], sign);
+                    ExternalControllerBinding controllerBinding = controller.getControllerBinding(keyCode);
+                    if (controllerBinding != null) {
+                        handleInputEvent(controller, controllerBinding.getBinding(), false, value, false);
+                    }
+                }
+            }
+        }
+
+        // Handle Analog Triggers (L2/R2)
+        // We use the binding for the digital button (e.g. KEYCODE_BUTTON_L2) to determing where to map the analog value
+        processTriggerInput(controller, controller.state.triggerL, KeyEvent.KEYCODE_BUTTON_L2, false);
+        processTriggerInput(controller, controller.state.triggerR, KeyEvent.KEYCODE_BUTTON_R2, false);
+
+        // Send the updated state once after processing all axes
+        WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
+        if (winHandler != null) {
+            winHandler.sendGamepadState(controller);
+        }
+    }
+
+    private void processTriggerInput(ExternalController controller, float value, int keyCode, boolean sendUpdate) {
+        ExternalControllerBinding binding = controller.getControllerBinding(keyCode);
+        if (binding != null) {
+            boolean isPressed = value > ControlElement.STICK_DEAD_ZONE; // Use deadzone or simple > 0
+            if (isPressed) {
+                handleInputEvent(controller, binding.getBinding(), true, value, sendUpdate);
+            } else {
+                handleInputEvent(controller, binding.getBinding(), false, 0, sendUpdate);
             }
         }
     }
