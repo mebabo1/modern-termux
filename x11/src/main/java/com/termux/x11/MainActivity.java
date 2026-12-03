@@ -1616,7 +1616,7 @@ public boolean dispatchTouchEvent(MotionEvent ev) {
         getLorieView().requestFocus();
     }
 
-    //add
+//add
 private void showPreferencesInDrawer() {
     try {
         FrameLayout prefContainer = findViewById(R.id.preferences_container);
@@ -1635,6 +1635,8 @@ private void showPreferencesInDrawer() {
 private long backPressedTime = 0;
 public LorieView xServer;
 public TouchpadView touchpadView;
+public static final int OPEN_FILE_REQUEST_CODE = 102;
+public float globalCursorSpeed = 1.0f;
 @Override
 public void onBackPressed() {
     if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
