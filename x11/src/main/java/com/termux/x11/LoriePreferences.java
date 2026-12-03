@@ -1002,7 +1002,7 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
     protected ControlsProfile profile;
     protected Runnable editInputControlsCallback;
 
-    void showInputControlsDialog() {
+    public void showInputControlsDialog() {
     
         final ContentDialog dialog = new ContentDialog(MainActivity.getInstance(""), R.layout.input_controls_dialog);
         dialog.setTitle(R.string.input_controls);
