@@ -1677,6 +1677,9 @@ public void onBackPressed() {
 
 public void showInputControlsDialogrun() {
     try {
+        if (inputControlsManager != null) {
+            inputControlsManager.loadProfiles(false);
+        }
         showInputControlsDialog();
     } catch (Exception e) {
         if (inputControlsView != null) {
@@ -1685,6 +1688,7 @@ public void showInputControlsDialogrun() {
         }
     }
 }
+
     private void setupInputController() {
         xServer = getLorieView();
         globalCursorSpeed = 1.0f;
@@ -1703,7 +1707,6 @@ public void showInputControlsDialogrun() {
         inputControlsManager = new InputControlsManager(this);
     }
 
-//add
     void showInputControlsDialog() {
     
         final ContentDialog dialog = new ContentDialog(MainActivity.getInstance(""), R.layout.input_controls_dialog);
