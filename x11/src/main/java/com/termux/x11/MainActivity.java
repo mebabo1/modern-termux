@@ -1633,7 +1633,8 @@ private void showPreferencesInDrawer() {
 }
 // 1503
 private long backPressedTime = 0;
-
+public LorieView xServer;
+public TouchpadView touchpadView;
 @Override
 public void onBackPressed() {
     if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
