@@ -1676,13 +1676,9 @@ public void onBackPressed() {
 }
 
 public void showInputControlsDialogrun() {
-    // Use the existing method from LoriePreferences
-    if (this instanceof LoriePreferences) {
-        super.showInputControlsDialog();
-    } else {
-        // Fallback if needed
+    try {
+        showInputControlsDialog();
         if (inputControlsView != null) {
-            // Show the input controls directly
             inputControlsView.setVisibility(View.VISIBLE);
             Toast.makeText(this, "Input controls enabled", Toast.LENGTH_SHORT).show();
         }
@@ -1708,7 +1704,7 @@ public void showInputControlsDialogrun() {
     }
 
 //add
-    public void showInputControlsDialog() {
+    void showInputControlsDialog() {
     
         final ContentDialog dialog = new ContentDialog(MainActivity.getInstance(""), R.layout.input_controls_dialog);
         dialog.setTitle(R.string.input_controls);
