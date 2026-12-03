@@ -1679,7 +1679,6 @@ public void showInputControlsDialog() {
 }
 
     private void setupInputController() {
-
         xServer = getLorieView();
         globalCursorSpeed = 1.0f;
         touchpadView = new TouchpadView(this, xServer);
