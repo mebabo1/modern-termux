@@ -1675,6 +1675,19 @@ public void onBackPressed() {
     }
 }
 
+@Override
+protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (requestCode == InputControllerActivity.EDIT_INPUT_CONTROLS_REQUEST_CODE) {
+        if (inputControlsManager != null) {
+            inputControlsManager.loadProfiles(false);
+        }
+        if (editInputControlsCallback != null) {
+            editInputControlsCallback.run();
+        }
+    }
+}
+
 public void showInputControlsDialogrun() {
     try {
         if (inputControlsManager != null) {
