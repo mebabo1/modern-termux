@@ -41,7 +41,7 @@ public class WinHandler {
     private ExternalController currentController;
     private final ArrayDeque<byte[]> gamepadStateQueue = new ArrayDeque<>();
     private InetAddress localhost;
-    private byte dinputMapperType = DINPUT_MAPPER_TYPE_XINPUT;
+    private byte inputType = DEFAULT_INPUT_TYPE;
     private final MainActivity activity;
     private final List<Integer> gamepadClients = new CopyOnWriteArrayList<>();
 
