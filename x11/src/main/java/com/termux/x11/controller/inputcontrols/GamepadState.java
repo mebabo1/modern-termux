@@ -33,14 +33,6 @@ public class GamepadState {
         buffer.putShort((short)(thumbRY * Short.MAX_VALUE));
     }
 
-    public void setPressed(int buttonIdx, boolean pressed) {
-        int flag = 1<<buttonIdx;
-        if (pressed) {
-            buttons |= flag;
-        }
-        else buttons &= ~flag;
-    }
-
     public boolean isPressed(int buttonIdx) {
         return (buttons & (1<<buttonIdx)) != 0;
     }
@@ -53,15 +45,39 @@ public class GamepadState {
         return (byte)(dpad[0] ? -1 : (dpad[2] ? 1 : 0));
     }
 
+    public float triggerL = 0;
+    public float triggerR = 0;
+
+    public void setPressed(int buttonIdx, boolean pressed) {
+        int flag = 1 << buttonIdx;
+        if (pressed) {
+            buttons |= flag;
+        } else {
+            buttons &= ~flag;
+        }
+        if (buttonIdx == ExternalController.IDX_BUTTON_L2) {
+            triggerL = pressed ? 1.0f : 0.0f;
+        } else if (buttonIdx == ExternalController.IDX_BUTTON_R2) {
+            triggerR = pressed ? 1.0f : 0.0f;
+        }
+    }
+
     public void copy(GamepadState other) {
         this.thumbLX = other.thumbLX;
         this.thumbLY = other.thumbLY;
         this.thumbRX = other.thumbRX;
         this.thumbRY = other.thumbRY;
+        this.triggerL = other.triggerL;
+        this.triggerR = other.triggerR;
         this.buttons = other.buttons;
         System.arraycopy(other.dpad, 0, this.dpad, 0, 4);
     }
+
     public byte[] toByteArray() {
+        return toByteArray(com.termux.x11.controller.winhandler.WinHandler.DEFAULT_INPUT_TYPE);
+    }
+
+    public byte[] toByteArray(byte inputType) {
         ByteBuffer buffer = ByteBuffer.allocate(11).order(ByteOrder.LITTLE_ENDIAN);
         writeTo(buffer);
         return buffer.array();
