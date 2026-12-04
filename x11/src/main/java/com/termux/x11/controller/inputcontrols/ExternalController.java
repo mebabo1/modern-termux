@@ -182,7 +182,12 @@ public class ExternalController {
         int keyCode = event.getKeyCode();
         int buttonIdx = getButtonIdxByKeyCode(keyCode);
         if (buttonIdx != -1) {
-            state.setPressed(buttonIdx, pressed);
+            if (buttonIdx == IDX_BUTTON_L2) {
+                return true;
+            } else if (buttonIdx == IDX_BUTTON_R2) {
+                return true;
+            } else
+                state.setPressed(buttonIdx, pressed);
             return true;
         }
 
