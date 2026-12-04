@@ -175,59 +175,71 @@ public boolean isControllerRegistered(int deviceId) {
             case RequestCodes.GET_GAMEPAD: {
                 boolean isXInput = receiveData.get() == 1;
                 boolean notify = receiveData.get() == 1;
-                final ControlsProfile profile = activity.getInputControlsView().getProfile();
-                boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
+                final ControlsProfile profile = activity.getInputControlsView() != null
+                        ? activity.getInputControlsView().getProfile() : null;
+                final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
 
                 if (!useVirtualGamepad && (currentController == null || !currentController.isConnected())) {
                     currentController = ExternalController.getController(0);
                 }
 
-                final boolean enabled = currentController != null || useVirtualGamepad;
+                final ExternalController targetController = currentController;
+                final boolean enabled = (!useVirtualGamepad && targetController != null) || useVirtualGamepad;
+                final byte currentInputType = this.inputType;
 
                 if (enabled && notify) {
                     if (!gamepadClients.contains(port)) gamepadClients.add(port);
+                } else {
+                    gamepadClients.remove(Integer.valueOf(port));
                 }
-                else gamepadClients.remove(Integer.valueOf(port));
 
                 addAction(() -> {
-                    sendData.rewind();
-                    sendData.put(RequestCodes.GET_GAMEPAD);
+                    ByteBuffer buf = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN);
+                    buf.put(RequestCodes.GET_GAMEPAD);
 
                     if (enabled) {
-                        sendData.putInt(!useVirtualGamepad ? currentController.getDeviceId() : profile.id);
-                        sendData.put(dinputMapperType);
-                        byte[] bytes = (useVirtualGamepad ? profile.getName() : currentController.getName()).getBytes();
-                        sendData.putInt(bytes.length);
-                        sendData.put(bytes);
+                        int id = useVirtualGamepad ? profile.id : targetController.getDeviceId();
+                        String name = useVirtualGamepad ? profile.getName() : targetController.getName();
+                        byte[] bytes = (name != null ? name : "").getBytes();
+                        buf.putInt(id);
+                        buf.put(currentInputType);
+                        buf.putInt(bytes.length);
+                        buf.put(bytes);
+                    } else {
+                        buf.putInt(0);
                     }
-                    else sendData.putInt(0);
 
-                    sendPacket(port);
+                    sendDatagram(buf, port);
                 });
                 break;
             }
             case RequestCodes.GET_GAMEPAD_STATE: {
-                int gamepadId = receiveData.getInt();
-                final ControlsProfile profile = activity.getInputControlsView().getProfile();
-                boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
-                final boolean enabled = currentController != null || useVirtualGamepad;
+                final int gamepadId = receiveData.getInt();
+                final ControlsProfile profile = activity.getInputControlsView() != null
+                        ? activity.getInputControlsView().getProfile() : null;
+                final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
 
-                if (currentController != null && currentController.getDeviceId() != gamepadId) currentController = null;
+                if (!useVirtualGamepad && currentController != null && currentController.getDeviceId() != gamepadId) {
+                    currentController = null;
+                }
+
+                final ExternalController targetController = currentController;
+                final boolean enabled = (!useVirtualGamepad && targetController != null) || useVirtualGamepad;
+                final byte currentInputType = this.inputType;
 
                 addAction(() -> {
-                    sendData.rewind();
-                    sendData.put(RequestCodes.GET_GAMEPAD_STATE);
-                    sendData.put((byte)(enabled ? 1 : 0));
+                    ByteBuffer buf = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN);
+                    buf.put(RequestCodes.GET_GAMEPAD_STATE);
+                    buf.put((byte) (enabled ? 1 : 0));
 
                     if (enabled) {
-                        sendData.putInt(gamepadId);
-                        if (useVirtualGamepad) {
-                            profile.getGamepadState().writeTo(sendData);
-                        }
-                        else currentController.state.writeTo(sendData);
+                        GamepadState state = useVirtualGamepad ? profile.getGamepadState() : targetController.state;
+                        int id = useVirtualGamepad ? profile.id : targetController.getDeviceId();
+                        buf.putInt(id);
+                        buf.put(state.toByteArray(currentInputType));
                     }
 
-                    sendPacket(port);
+                    sendDatagram(buf, port);
                 });
                 break;
             }
