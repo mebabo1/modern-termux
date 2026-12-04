@@ -126,24 +126,47 @@ public class ExternalControllerBindingsActivity extends AppCompatActivity {
 
     private boolean prevL2Pressed = false;
     private boolean prevR2Pressed = false;
+    private static final float TRIGGER_THRESHOLD = 0.5f;
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (event.getDeviceId() == controller.getDeviceId() && controller.updateStateFromMotionEvent(event)) {
-            boolean l2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_L2);
-            boolean r2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_R2);
+        if (controller == null || event == null || event.getDeviceId() != controller.getDeviceId()) {
+            return super.dispatchGenericMotionEvent(event);
+        }
 
+        if (controller.updateStateFromMotionEvent(event)) {
+            float l2Axis = Math.max(
+                    event.getAxisValue(MotionEvent.AXIS_LTRIGGER),
+                    event.getAxisValue(MotionEvent.AXIS_BRAKE)
+            );
+            float r2Axis = Math.max(
+                    event.getAxisValue(MotionEvent.AXIS_RTRIGGER),
+                    event.getAxisValue(MotionEvent.AXIS_GAS)
+            );
+
+            boolean l2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_L2)
+                    || controller.state.triggerL >= TRIGGER_THRESHOLD
+                    || l2Axis >= TRIGGER_THRESHOLD;
+            boolean r2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_R2)
+                    || controller.state.triggerR >= TRIGGER_THRESHOLD
+                    || r2Axis >= TRIGGER_THRESHOLD;
+
+            boolean triggerHandled = false;
             if (l2Pressed && !prevL2Pressed) {
                 updateControllerBinding(KeyEvent.KEYCODE_BUTTON_L2, Binding.NONE);
+                triggerHandled = true;
             }
             if (r2Pressed && !prevR2Pressed) {
                 updateControllerBinding(KeyEvent.KEYCODE_BUTTON_R2, Binding.NONE);
+                triggerHandled = true;
             }
 
             prevL2Pressed = l2Pressed;
             prevR2Pressed = r2Pressed;
 
-            processJoystickInput();
+            if (!triggerHandled) {
+                processJoystickInput();
+            }
             return true;
         }
         return super.dispatchGenericMotionEvent(event);
@@ -151,11 +174,27 @@ public class ExternalControllerBindingsActivity extends AppCompatActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getDeviceId() == controller.getDeviceId() && event.getRepeatCount() == 0) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN) updateControllerBinding(event.getKeyCode(), Binding.NONE);
+        if (controller != null && event != null
+                && event.getDeviceId() == controller.getDeviceId()
+                && event.getRepeatCount() == 0) {
+            int keyCode = event.getKeyCode();
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (keyCode == KeyEvent.KEYCODE_BUTTON_L2) {
+                    prevL2Pressed = true;
+                } else if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) {
+                    prevR2Pressed = true;
+                }
+                updateControllerBinding(keyCode, Binding.NONE);
+            } else if (event.getAction() == KeyEvent.ACTION_UP) {
+                if (keyCode == KeyEvent.KEYCODE_BUTTON_L2) {
+                    prevL2Pressed = false;
+                } else if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) {
+                    prevR2Pressed = false;
+                }
+            }
             return true;
         }
-        else return super.dispatchKeyEvent(event);
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
