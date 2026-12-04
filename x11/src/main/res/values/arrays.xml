@@ -12,12 +12,12 @@
     </string-array>
     <string-array name="screenIdleTimeoutEntries">
         <item>Asla (ekranı açık tut)</item>
-        <item>1 dakika</item>
-        <item>5 dakika</item>
-        <item>10 dakika</item>
-        <item>20 dakika</item>
-        <item>1 saat</item>
-        <item>Sistem</item>
+        <item>1 minutes</item>
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>20 minutes</item>
+        <item>1 hour</item>
+        <item>System</item>
     </string-array>
     <string-array name="screenIdleTimeoutValues">
         <item>never</item>
