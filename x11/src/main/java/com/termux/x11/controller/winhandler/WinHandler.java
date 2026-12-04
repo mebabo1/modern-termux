@@ -172,7 +172,41 @@ public boolean isControllerRegistered(int deviceId) {
                 }
                 break;
             }
-            case RequestCodes.GET_GAMEPAD_STATE: {
+            case RequestCodes.GET_GAMEPAD: {
+                boolean isXInput = receiveData.get() == 1;
+                boolean notify = receiveData.get() == 1;
+                final ControlsProfile profile = activity.getInputControlsView().getProfile();
+                boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
+
+                if (!useVirtualGamepad && (currentController == null || !currentController.isConnected())) {
+                    currentController = ExternalController.getController(0);
+                }
+
+                final boolean enabled = currentController != null || useVirtualGamepad;
+
+                if (enabled && notify) {
+                    if (!gamepadClients.contains(port)) gamepadClients.add(port);
+                }
+                else gamepadClients.remove(Integer.valueOf(port));
+
+                addAction(() -> {
+                    sendData.rewind();
+                    sendData.put(RequestCodes.GET_GAMEPAD);
+
+                    if (enabled) {
+                        sendData.putInt(!useVirtualGamepad ? currentController.getDeviceId() : profile.id);
+                        sendData.put(dinputMapperType);
+                        byte[] bytes = (useVirtualGamepad ? profile.getName() : currentController.getName()).getBytes();
+                        sendData.putInt(bytes.length);
+                        sendData.put(bytes);
+                    }
+                    else sendData.putInt(0);
+
+                    sendPacket(port);
+                });
+                break;
+            }
+           case RequestCodes.GET_GAMEPAD_STATE: {
                 final int gamepadId = receiveData.getInt();
                 final ControlsProfile profile = activity.getInputControlsView() != null
                         ? activity.getInputControlsView().getProfile() : null;
@@ -201,51 +235,8 @@ public boolean isControllerRegistered(int deviceId) {
                     sendDatagram(buf, port);
                 });
                 break;
-            }
-            case RequestCodes.GET_GAMEPAD_STATE: {
-                final int gamepadId = receiveData.getInt();
-                final ControlsProfile profile = activity.getInputControlsView() != null
-                        ? activity.getInputControlsView().getProfile() : null;
-                final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
-
-                if (!useVirtualGamepad && currentController != null && currentController.getDeviceId() != gamepadId) {
-                    currentController = null;
-                }
-
-                final ExternalController targetController = currentController;
-                final boolean enabled = (!useVirtualGamepad && targetController != null) || useVirtualGamepad;
-
-                addAction(() -> {
-                    ByteBuffer buf = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN);
-                    buf.put(RequestCodes.GET_GAMEPAD_STATE);
-                    buf.put((byte) (enabled ? 1 : 0));
-
-                    if (enabled) {
-                        buf.putInt(gamepadId);
-                        if (useVirtualGamepad) {
-                            profile.getGamepadState().writeTo(buf);
-                        } else {
-                            targetController.state.writeTo(buf);
-                        }
-                    }
-
-                    sendDatagram(buf, port);
-                });
-                break;
-            }
-            case RequestCodes.RELEASE_GAMEPAD: {
-                currentController = null;
-                gamepadClients.clear();
-                break;
-            }
-            case RequestCodes.CURSOR_POS_FEEDBACK: {
-                short x = receiveData.getShort();
-                short y = receiveData.getShort();
-                break;
-            }
-        }
+          }
     }
-
     public void start() {
         try {
             localhost = InetAddress.getLocalHost();
