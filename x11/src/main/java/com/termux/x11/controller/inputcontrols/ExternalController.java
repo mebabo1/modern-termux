@@ -209,6 +209,9 @@ public class ExternalController {
         return false;
     }
 
+    private static volatile android.content.SharedPreferences blockedPreferences;
+    private static volatile java.util.Set<String> blockedDescriptors = java.util.Collections.emptySet();
+
     public static void initializeBlockedDevices(Context context) {
         blockedPreferences = context.getApplicationContext().getSharedPreferences("blocked_input_devices", Context.MODE_PRIVATE);
         blockedDescriptors = new java.util.HashSet<>(blockedPreferences.getStringSet("descriptors", java.util.Collections.emptySet()));
