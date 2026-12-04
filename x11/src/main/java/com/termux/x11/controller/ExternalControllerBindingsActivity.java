@@ -124,11 +124,25 @@ public class ExternalControllerBindingsActivity extends AppCompatActivity {
         updateControllerBinding(keyCode, binding);
     }
 
+    private boolean prevL2Pressed = false;
+    private boolean prevR2Pressed = false;
+
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
         if (event.getDeviceId() == controller.getDeviceId() && controller.updateStateFromMotionEvent(event)) {
-            if (controller.state.isPressed(ExternalController.IDX_BUTTON_L2)) updateControllerBinding(KeyEvent.KEYCODE_BUTTON_L2, Binding.NONE);
-            if (controller.state.isPressed(ExternalController.IDX_BUTTON_R2)) updateControllerBinding(KeyEvent.KEYCODE_BUTTON_R2, Binding.NONE);
+            boolean l2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_L2);
+            boolean r2Pressed = controller.state.isPressed(ExternalController.IDX_BUTTON_R2);
+
+            if (l2Pressed && !prevL2Pressed) {
+                updateControllerBinding(KeyEvent.KEYCODE_BUTTON_L2, Binding.NONE);
+            }
+            if (r2Pressed && !prevR2Pressed) {
+                updateControllerBinding(KeyEvent.KEYCODE_BUTTON_R2, Binding.NONE);
+            }
+
+            prevL2Pressed = l2Pressed;
+            prevR2Pressed = r2Pressed;
+
             processJoystickInput();
             return true;
         }
