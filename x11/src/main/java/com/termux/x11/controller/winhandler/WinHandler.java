@@ -296,20 +296,36 @@ public boolean isControllerRegistered(int deviceId) {
     }
 
     public void sendGamepadState(ExternalController controller) {
-        if (controller == null)
-            return;
+        if (controller == null || !initReceived || gamepadClients.isEmpty()) return;
 
-        ControlsProfile profile = activity.getInputControlsView().getProfile();
-        if (profile != null) {
-            ExternalController profileController = profile.getController(controller.getDeviceId());
-            if (profileController != null && profileController.getControllerBindingCount() > 0) {
-                int slot = assignSlot(controller.getDeviceId());
-                if (slot >= 0 && writers[slot] != null) {
-                    writers[slot].writeGamepadState(controller.remappedState);
+        final ControlsProfile profile = activity.getInputControlsView().getProfile();
+        final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
+        final boolean enabled = currentController != null || useVirtualGamepad;
+        final GamepadState targetState = controller.remappedState != null ? controller.remappedState : controller.state;
+
+        for (final int port : gamepadClients) {
+            addAction(() -> {
+                sendData.rewind();
+                sendData.put(RequestCodes.GET_GAMEPAD_STATE);
+                sendData.put((byte) (enabled ? 1 : 0));
+
+                if (enabled) {
+                    int deviceId = !useVirtualGamepad && currentController != null
+                            ? currentController.getDeviceId()
+                            : (profile != null ? profile.id : controller.getDeviceId());
+                    sendData.putInt(deviceId);
+
+                    if (useVirtualGamepad && profile != null) {
+                        profile.getGamepadState().writeTo(sendData);
+                    } else if (targetState != null) {
+                        targetState.writeTo(sendData);
+                    }
                 }
-                return;
-            }
+
+                sendPacket(port);
+            });
         }
+    }
 
     public boolean onGenericMotionEvent(MotionEvent event) {
         boolean handled = false;
