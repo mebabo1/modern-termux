@@ -48,6 +48,12 @@ public class ExternalController {
         this.id = id;
     }
 
+    public static final HashMap<Byte, Byte> buttonMappings = new HashMap<>();
+
+
+    private boolean triggerLPressedViaButton = false;
+    private boolean triggerRPressedViaButton = false;
+
     public int getDeviceId() {
         if (this.deviceId == -1) {
             for (int deviceId : InputDevice.getDeviceIds()) {
