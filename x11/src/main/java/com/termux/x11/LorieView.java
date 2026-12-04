@@ -90,10 +90,7 @@ public class LorieView extends SurfaceView implements InputStub {
     public void sendWindowChangeExternal(int width, int height, int framerate, String name) {
         sendWindowChange(mNativeContext, width, height, framerate, name);
     }
-    // ─────────────────────────────────────────────────────────────────────
-    // Winlator-compat injection API (called by controller/** and by
-    // InputControlsView via Controls.dispatchGamepad*)
-    // ─────────────────────────────────────────────────────────────────────
+
     public void injectPointerMove(int x, int y)                    { pointer.moveTo(x, y); }
     public void injectPointerMoveDelta(int dx, int dy)             { pointer.moveDelta(dx, dy); }
     public void injectPointerButtonPress(Pointer.Button b)         { pointer.setButton(b, true); }
@@ -134,16 +131,11 @@ public class LorieView extends SurfaceView implements InputStub {
         }
         return super.onGenericMotionEvent(event);
     }
-
+//end
     public interface Callback {
         void inputTransformChanged(int screenWidth, int screenHeight, Matrix inputTransform);
     }
-//add
-    /*
-    interface PixelFormat {
-        int BGRA_8888 = 5; // Stands for HAL_PIXEL_FORMAT_BGRA_8888
-    }
-    */
+
     private ClipboardManager clipboard;
     private long lastClipboardTimestamp = System.currentTimeMillis();
     private long mNativeContext;
