@@ -295,6 +295,22 @@ public boolean isControllerRegistered(int deviceId) {
         }
     }
 
+    public void sendGamepadState(ExternalController controller) {
+        if (controller == null)
+            return;
+
+        ControlsProfile profile = activity.getInputControlsView().getProfile();
+        if (profile != null) {
+            ExternalController profileController = profile.getController(controller.getDeviceId());
+            if (profileController != null && profileController.getControllerBindingCount() > 0) {
+                int slot = assignSlot(controller.getDeviceId());
+                if (slot >= 0 && writers[slot] != null) {
+                    writers[slot].writeGamepadState(controller.remappedState);
+                }
+                return;
+            }
+        }
+
     public boolean onGenericMotionEvent(MotionEvent event) {
         boolean handled = false;
         if (currentController != null && currentController.getDeviceId() == event.getDeviceId()) {
