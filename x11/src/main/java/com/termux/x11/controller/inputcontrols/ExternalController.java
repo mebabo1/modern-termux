@@ -275,21 +275,43 @@ public class ExternalController {
         return false;
     }
 
-    public static float getCenteredAxis(MotionEvent event, int axis, int historyPos) {
+    public static boolean isControllerKeyEvent(KeyEvent event) {
+        InputDevice sourceDevice = event.getDevice();
+        if (sourceDevice != null && isBlocked(sourceDevice.getDescriptor())) return false;
+        int key = event.getKeyCode();
+        if (KeyEvent.isGamepadButton(key)) return true;
+        boolean keyboard = event.isFromSource(InputDevice.SOURCE_KEYBOARD);
+        if (!keyboard && (event.isFromSource(InputDevice.SOURCE_GAMEPAD)
+                || event.isFromSource(InputDevice.SOURCE_JOYSTICK))) return true;
+
+        // Resolve ambiguous navigation keys using the device's capabilities.
+        if (key != KeyEvent.KEYCODE_BACK && key != KeyEvent.KEYCODE_HOME
+                && (key < KeyEvent.KEYCODE_DPAD_UP || key > KeyEvent.KEYCODE_DPAD_CENTER)) return false;
+        InputDevice device = event.getDevice();
+        return isGameController(device) && (device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC
+                || (!keyboard && event.isFromSource(InputDevice.SOURCE_DPAD)));
+    }
+
+    public float getCenteredAxis(MotionEvent event, int axis, int historyPos) {
         if (axis == MotionEvent.AXIS_HAT_X || axis == MotionEvent.AXIS_HAT_Y) {
             float value = event.getAxisValue(axis);
-            if (Math.abs(value) == 1.0f) return value;
+            return Math.abs(value) == 1.0f ? value : 0.0f;
         }
-        else {
-            InputDevice device = event.getDevice();
-            InputDevice.MotionRange range = device.getMotionRange(axis, event.getSource());
-            if (range != null) {
-                float flat = range.getFlat();
-                float value = historyPos < 0 ? event.getAxisValue(axis) : event.getHistoricalAxisValue(axis, historyPos);
-                if (Math.abs(value) > flat) return value;
-            }
+
+        InputDevice device = event.getDevice();
+        InputDevice.MotionRange range = device.getMotionRange(axis, event.getSource());
+        if (range == null) return 0.0f;
+
+        float flat = range.getFlat();
+        float value = historyPos < 0 ? event.getAxisValue(axis) : event.getHistoricalAxisValue(axis, historyPos);
+
+        if (Math.abs(value) <= flat) return 0.0f;
+
+        if (axis == MotionEvent.AXIS_X || axis == MotionEvent.AXIS_Y || axis == MotionEvent.AXIS_Z || axis == MotionEvent.AXIS_RZ) {
+             return Math.abs(value) >= ControlElement.STICK_DEAD_ZONE ? value : 0.0f;
         }
-        return 0;
+
+        return 0.0f;
     }
 
     public static boolean isJoystickDevice(MotionEvent event) {
