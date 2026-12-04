@@ -8,8 +8,6 @@ public class GamepadState {
     public float thumbLY = 0;
     public float thumbRX = 0;
     public float thumbRY = 0;
-    public float triggerL = 0;
-    public float triggerR = 0;
     public final boolean[] dpad = new boolean[4];
     public short buttons = 0;
 
@@ -63,7 +61,6 @@ public class GamepadState {
         this.buttons = other.buttons;
         System.arraycopy(other.dpad, 0, this.dpad, 0, 4);
     }
-
     public byte[] toByteArray() {
         ByteBuffer buffer = ByteBuffer.allocate(11).order(ByteOrder.LITTLE_ENDIAN);
         writeTo(buffer);
