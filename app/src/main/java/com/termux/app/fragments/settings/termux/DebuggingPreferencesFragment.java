@@ -139,16 +139,16 @@ class DebuggingPreferencesDataStore extends PreferenceDataStore {
 
     @Override
     public boolean getBoolean(String key, boolean defValue) {
-        if (mPreferences == null) return false;
+        if (mPreferences == null) return true;
         switch (key) {
             case "terminal_view_key_logging_enabled":
                 return mPreferences.isTerminalViewKeyLoggingEnabled();
             case "plugin_error_notifications_enabled":
-                return mPreferences.arePluginErrorNotificationsEnabled(false);
+                return mPreferences.arePluginErrorNotificationsEnabled(true);
             case "crash_report_notifications_enabled":
-                return mPreferences.areCrashReportNotificationsEnabled(false);
+                return mPreferences.areCrashReportNotificationsEnabled(true);
             default:
-                return false;
+                return true;
         }
     }
 
