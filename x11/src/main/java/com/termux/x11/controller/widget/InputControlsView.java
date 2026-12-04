@@ -482,13 +482,14 @@ public boolean onGenericMotionEvent(MotionEvent event) {
             }
 
             if (winHandler != null) {
-                ExternalController controller = winHandler.getCurrentController();
-                if (controller != null) {
-                    controller.state.copy(state);
+                if (profile != null && profile.isVirtualGamepad()) {
+                    ExternalController controller = winHandler.getCurrentController();
+                    if (controller != null) {
+                        controller.state.copy(state);
+                    }
                 }
                 winHandler.sendGamepadState();
-            }
-        } else {
+            } else {
             if (binding == Binding.MOUSE_MOVE_LEFT || binding == Binding.MOUSE_MOVE_RIGHT) {
 //                Log.d("handleInputEvent","<binding == Binding.MOUSE_MOVE_LEFT || binding == Binding.MOUSE_MOVE_RIGHT>:"+binding.toString());
                 mouseMoveOffset.x = isActionDown ? (offset != 0 ? offset : (binding == Binding.MOUSE_MOVE_LEFT ? -1 : 1)) : 0;
