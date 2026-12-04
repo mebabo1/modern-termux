@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class ExternalController {
     public static final byte IDX_BUTTON_A = 0;
@@ -206,6 +207,15 @@ public class ExternalController {
                 return true;
         }
         return false;
+    }
+
+    public static void initializeBlockedDevices(Context context) {
+        blockedPreferences = context.getApplicationContext().getSharedPreferences("blocked_input_devices", Context.MODE_PRIVATE);
+        blockedDescriptors = new java.util.HashSet<>(blockedPreferences.getStringSet("descriptors", java.util.Collections.emptySet()));
+    }
+
+    public static boolean isBlocked(String descriptor) {
+        return blockedDescriptors.contains(descriptor);
     }
 
     public static ArrayList<ExternalController> getControllers() {
