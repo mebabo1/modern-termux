@@ -296,6 +296,7 @@ public boolean isControllerRegistered(int deviceId) {
         final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
         final ExternalController targetController = currentController;
         final boolean enabled = (!useVirtualGamepad && targetController != null) || useVirtualGamepad;
+        final byte currentInputType = this.inputType;
 
         for (final int port : gamepadClients) {
             addAction(() -> {
@@ -305,12 +306,9 @@ public boolean isControllerRegistered(int deviceId) {
 
                 if (enabled) {
                     int id = useVirtualGamepad ? profile.id : targetController.getDeviceId();
+                    GamepadState state = useVirtualGamepad ? profile.getGamepadState() : targetController.state;
                     buf.putInt(id);
-                    if (useVirtualGamepad) {
-                        profile.getGamepadState().writeTo(buf);
-                    } else {
-                        targetController.state.writeTo(buf);
-                    }
+                    buf.put(state.toByteArray(currentInputType));
                 }
 
                 sendDatagram(buf, port);
