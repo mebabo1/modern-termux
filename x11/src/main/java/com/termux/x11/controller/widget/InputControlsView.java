@@ -528,6 +528,7 @@ public class InputControlsView extends View {
         WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
         if (binding.isGamepad()) {
             GamepadState state = profile.getGamepadState();
+            boolean stateChanged = false;
             /*
             int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
             if (buttonIdx <= 11) {
