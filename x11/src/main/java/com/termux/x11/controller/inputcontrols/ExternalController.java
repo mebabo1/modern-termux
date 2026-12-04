@@ -98,6 +98,18 @@ public class ExternalController {
         controllerBindings.remove(controllerBinding);
     }
 
+    public void setButtonMapping(byte originalButton, byte mappedButton) {
+        buttonMappings.put(originalButton, mappedButton);
+        // Remove triggerType handling from here
+    }
+
+
+    public byte getMappedButton(byte originalButton) {
+        byte mappedButton = buttonMappings.getOrDefault(originalButton, originalButton);
+//        Log.d("ExternalController", "getMappedButton: Original button = " + originalButton + ", Mapped button = " + mappedButton);
+        return mappedButton;
+    }
+
     public int getControllerBindingCount() {
         return controllerBindings.size();
     }
