@@ -1,7 +1,5 @@
 package com.termux.x11.controller.inputcontrols;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -13,7 +11,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class ExternalController {
     public static final byte IDX_BUTTON_A = 0;
@@ -33,7 +30,6 @@ public class ExternalController {
     private int deviceId = -1;
     private final ArrayList<ExternalControllerBinding> controllerBindings = new ArrayList<>();
     public final GamepadState state = new GamepadState();
-    public final GamepadState remappedState = new GamepadState();
 
     public String getName() {
         return name;
@@ -50,12 +46,6 @@ public class ExternalController {
     public void setId(String id) {
         this.id = id;
     }
-
-    public static final HashMap<Byte, Byte> buttonMappings = new HashMap<>();
-
-
-    private boolean triggerLPressedViaButton = false;
-    private boolean triggerRPressedViaButton = false;
 
     public int getDeviceId() {
         if (this.deviceId == -1) {
@@ -99,18 +89,6 @@ public class ExternalController {
 
     public void removeControllerBinding(ExternalControllerBinding controllerBinding) {
         controllerBindings.remove(controllerBinding);
-    }
-
-    public void setButtonMapping(byte originalButton, byte mappedButton) {
-        buttonMappings.put(originalButton, mappedButton);
-        // Remove triggerType handling from here
-    }
-
-
-    public byte getMappedButton(byte originalButton) {
-        byte mappedButton = buttonMappings.getOrDefault(originalButton, originalButton);
-//        Log.d("ExternalController", "getMappedButton: Original button = " + originalButton + ", Mapped button = " + mappedButton);
-        return mappedButton;
     }
 
     public int getControllerBindingCount() {
@@ -158,15 +136,8 @@ public class ExternalController {
     }
 
     private void processTriggerButton(MotionEvent event) {
-        float l = event.getAxisValue(MotionEvent.AXIS_LTRIGGER) == 0f
-                ? event.getAxisValue(MotionEvent.AXIS_BRAKE)
-                : event.getAxisValue(MotionEvent.AXIS_LTRIGGER);
-        float r = event.getAxisValue(MotionEvent.AXIS_RTRIGGER) == 0f
-                ? event.getAxisValue(MotionEvent.AXIS_GAS)
-                : event.getAxisValue(MotionEvent.AXIS_RTRIGGER);
-
-        state.setPressed(IDX_BUTTON_L2, l == 1.0f);
-        state.setPressed(IDX_BUTTON_R2, r == 1.0f);
+        state.setPressed(IDX_BUTTON_L2, event.getAxisValue(MotionEvent.AXIS_LTRIGGER) == 1.0f || event.getAxisValue(MotionEvent.AXIS_BRAKE) == 1.0f);
+        state.setPressed(IDX_BUTTON_R2, event.getAxisValue(MotionEvent.AXIS_RTRIGGER) == 1.0f || event.getAxisValue(MotionEvent.AXIS_GAS) == 1.0f);
     }
 
     public boolean updateStateFromMotionEvent(MotionEvent event) {
@@ -185,12 +156,7 @@ public class ExternalController {
         int keyCode = event.getKeyCode();
         int buttonIdx = getButtonIdxByKeyCode(keyCode);
         if (buttonIdx != -1) {
-            if (buttonIdx == IDX_BUTTON_L2) {
-                return true;
-            } else if (buttonIdx == IDX_BUTTON_R2) {
-                return true;
-            } else
-                state.setPressed(buttonIdx, pressed);
+            state.setPressed(buttonIdx, pressed);
             return true;
         }
 
@@ -209,18 +175,6 @@ public class ExternalController {
                 return true;
         }
         return false;
-    }
-
-    private static volatile android.content.SharedPreferences blockedPreferences;
-    private static volatile java.util.Set<String> blockedDescriptors = java.util.Collections.emptySet();
-
-    public static void initializeBlockedDevices(Context context) {
-        blockedPreferences = context.getApplicationContext().getSharedPreferences("blocked_input_devices", Context.MODE_PRIVATE);
-        blockedDescriptors = new java.util.HashSet<>(blockedPreferences.getStringSet("descriptors", java.util.Collections.emptySet()));
-    }
-
-    public static boolean isBlocked(String descriptor) {
-        return blockedDescriptors.contains(descriptor);
     }
 
     public static ArrayList<ExternalController> getControllers() {
@@ -261,72 +215,27 @@ public class ExternalController {
     }
 
     public static boolean isGameController(InputDevice device) {
-        return isControllerCandidate(device) && !isBlocked(device.getDescriptor());
-    }
-
-    private static boolean isControllerCandidate(InputDevice device) {
         if (device == null) return false;
         int sources = device.getSources();
-        // A mouse can advertise a joystick source without acting as a gamepad.
-        boolean gamepad = (sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD;
-        boolean joystick = (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
-                && (sources & InputDevice.SOURCE_MOUSE) == 0;
-        if (device.isVirtual() || (!gamepad && !joystick)) return false;
-        if (device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC) return true;
-
-        // Some keyboards advertise a gamepad source without any controller controls.
-        for (InputDevice.MotionRange range : device.getMotionRanges()) {
-            if ((range.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) return true;
-        }
-        for (boolean present : device.hasKeys(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B,
-                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y,
-                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
-                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
-                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2,
-                KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR,
-                KeyEvent.KEYCODE_BUTTON_1, KeyEvent.KEYCODE_BUTTON_2)) {
-            if (present) return true;
-        }
-        return false;
+        return !device.isVirtual() && ((sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
+               (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK);
     }
 
-    public static boolean isControllerKeyEvent(KeyEvent event) {
-        InputDevice sourceDevice = event.getDevice();
-        if (sourceDevice != null && isBlocked(sourceDevice.getDescriptor())) return false;
-        int key = event.getKeyCode();
-        if (KeyEvent.isGamepadButton(key)) return true;
-        boolean keyboard = event.isFromSource(InputDevice.SOURCE_KEYBOARD);
-        if (!keyboard && (event.isFromSource(InputDevice.SOURCE_GAMEPAD)
-                || event.isFromSource(InputDevice.SOURCE_JOYSTICK))) return true;
-
-        // Resolve ambiguous navigation keys using the device's capabilities.
-        if (key != KeyEvent.KEYCODE_BACK && key != KeyEvent.KEYCODE_HOME
-                && (key < KeyEvent.KEYCODE_DPAD_UP || key > KeyEvent.KEYCODE_DPAD_CENTER)) return false;
-        InputDevice device = event.getDevice();
-        return isGameController(device) && (device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC
-                || (!keyboard && event.isFromSource(InputDevice.SOURCE_DPAD)));
-    }
-
-    public float getCenteredAxis(MotionEvent event, int axis, int historyPos) {
+    public static float getCenteredAxis(MotionEvent event, int axis, int historyPos) {
         if (axis == MotionEvent.AXIS_HAT_X || axis == MotionEvent.AXIS_HAT_Y) {
             float value = event.getAxisValue(axis);
-            return Math.abs(value) == 1.0f ? value : 0.0f;
+            if (Math.abs(value) == 1.0f) return value;
         }
-
-        InputDevice device = event.getDevice();
-        InputDevice.MotionRange range = device.getMotionRange(axis, event.getSource());
-        if (range == null) return 0.0f;
-
-        float flat = range.getFlat();
-        float value = historyPos < 0 ? event.getAxisValue(axis) : event.getHistoricalAxisValue(axis, historyPos);
-
-        if (Math.abs(value) <= flat) return 0.0f;
-
-        if (axis == MotionEvent.AXIS_X || axis == MotionEvent.AXIS_Y || axis == MotionEvent.AXIS_Z || axis == MotionEvent.AXIS_RZ) {
-             return Math.abs(value) >= ControlElement.STICK_DEAD_ZONE ? value : 0.0f;
+        else {
+            InputDevice device = event.getDevice();
+            InputDevice.MotionRange range = device.getMotionRange(axis, event.getSource());
+            if (range != null) {
+                float flat = range.getFlat();
+                float value = historyPos < 0 ? event.getAxisValue(axis) : event.getHistoricalAxisValue(axis, historyPos);
+                if (Math.abs(value) > flat) return value;
+            }
         }
-
-        return 0.0f;
+        return 0;
     }
 
     public static boolean isJoystickDevice(MotionEvent event) {
