@@ -1,5 +1,7 @@
 package com.termux.x11.controller.inputcontrols;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
