@@ -713,18 +713,29 @@ public class ControlElement {
                 return true;
             } else if (type == Type.COMBINE_BUTTON) {
                 if (isKeepButtonPressedAfterMinTime()) touchTime = System.currentTimeMillis();
-                if (!toggleSwitch || !selected) {
-                    for (byte i = 0; i < states.length; i++) {
-                        if (getBindingAt(i) != Binding.NONE) {
-                            inputControlsView.handleInputEvent(getBindingAt(i), true);
+                if (!toggleSwitch) {
+                    int count = Math.max(bindings.length, states.length);
+                    for (int i = 0; i < count; i++) {
+                        Binding binding = getBindingAt(i);
+                        if (binding != Binding.NONE) {
+                            inputControlsView.handleInputEvent(binding, true);
+                        }
+                    }
+                } else if (!selected) {
+                    int count = Math.max(bindings.length, states.length);
+                    for (int i = 0; i < count; i++) {
+                        Binding binding = getBindingAt(i);
+                        if (binding != Binding.NONE) {
+                            inputControlsView.handleInputEvent(binding, true);
                         }
                     }
                 }
                 return true;
             } else if (type == Type.BUTTON) {
                 if (isKeepButtonPressedAfterMinTime()) touchTime = System.currentTimeMillis();
-                if (!toggleSwitch || !selected)
+                if (!toggleSwitch || !selected) {
                     inputControlsView.handleInputEvent(getBindingAt(0), true);
+                }
                 return true;
             } else if (type == Type.RANGE_BUTTON) {
                 scroller.handleTouchDown(x, y);
@@ -845,21 +856,25 @@ public class ControlElement {
             if (type == Type.CHEAT_CODE_TEXT) {
                 cheatCodePressed = false;
             } else if (type == Type.COMBINE_BUTTON) {
+                int count = Math.max(bindings.length, states.length);
                 if (isKeepButtonPressedAfterMinTime() && touchTime != null) {
-                    selected = (System.currentTimeMillis() - (long) touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
-                    if (!selected) {
-                        for (byte i = (byte) (states.length - 1); i >= 0; i--) {
-                            if (getBindingAt(i) != Binding.NONE) {
-                                inputControlsView.handleInputEvent(getBindingAt(i), false);
+                    boolean keepPressed = (System.currentTimeMillis() - (long) touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
+                    if (!keepPressed) {
+                        for (int i = count - 1; i >= 0; i--) {
+                            Binding binding = getBindingAt(i);
+                            if (binding != Binding.NONE) {
+                                inputControlsView.handleInputEvent(binding, false);
                             }
                         }
                     }
+                    selected = keepPressed;
                     touchTime = null;
                     inputControlsView.invalidate();
                 } else if (!toggleSwitch || selected) {
-                    for (byte i = (byte) (states.length - 1); i >= 0; i--) {
-                        if (getBindingAt(i) != Binding.NONE) {
-                            inputControlsView.handleInputEvent(getBindingAt(i), false);
+                    for (int i = count - 1; i >= 0; i--) {
+                        Binding binding = getBindingAt(i);
+                        if (binding != Binding.NONE) {
+                            inputControlsView.handleInputEvent(binding, false);
                         }
                     }
                 }
@@ -871,19 +886,24 @@ public class ControlElement {
             } else if (type == Type.BUTTON) {
                 Binding binding = getBindingAt(0);
                 if (isKeepButtonPressedAfterMinTime() && touchTime != null) {
-                    selected = (System.currentTimeMillis() - (long) touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
-                    if (!selected) inputControlsView.handleInputEvent(binding, false);
+                    boolean keepPressed = (System.currentTimeMillis() - (long) touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
+                    if (!keepPressed && binding != Binding.NONE) {
+                        inputControlsView.handleInputEvent(binding, false);
+                    }
+                    selected = keepPressed;
                     touchTime = null;
                     inputControlsView.invalidate();
-                } else if (!toggleSwitch || selected)
+                } else if ((!toggleSwitch || selected) && binding != Binding.NONE) {
                     inputControlsView.handleInputEvent(binding, false);
+                }
 
                 if (toggleSwitch) {
                     selected = !selected;
                     inputControlsView.invalidate();
                 }
             } else if (type == Type.RANGE_BUTTON || type == Type.D_PAD || type == Type.STICK || type == Type.TRACKPAD) {
-                for (byte i = 0; i < states.length; i++) {
+                int count = Math.min(bindings.length, states.length);
+                for (int i = 0; i < count; i++) {
                     if (states[i]) inputControlsView.handleInputEvent(getBindingAt(i), false);
                     states[i] = false;
                 }
