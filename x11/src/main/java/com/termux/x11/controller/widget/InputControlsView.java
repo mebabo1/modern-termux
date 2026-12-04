@@ -335,26 +335,17 @@ public class InputControlsView extends View {
         }
     }
 
-    @Override
-    public boolean onGenericMotionEvent(MotionEvent event) {
-        if (!editMode && profile != null) {
-            ExternalController controller = profile.getController(event.getDeviceId());
-            if (controller != null && controller.updateStateFromMotionEvent(event)) {
-                ExternalControllerBinding controllerBinding;
-                controllerBinding = controller.getControllerBinding(KeyEvent.KEYCODE_BUTTON_L2);
-                if (controllerBinding != null)
-                    handleInputEvent(controllerBinding.getBinding(), controller.state.isPressed(ExternalController.IDX_BUTTON_L2));
-
-                controllerBinding = controller.getControllerBinding(KeyEvent.KEYCODE_BUTTON_R2);
-                if (controllerBinding != null)
-                    handleInputEvent(controllerBinding.getBinding(), controller.state.isPressed(ExternalController.IDX_BUTTON_R2));
-
-                processJoystickInput(controller);
-                return true;
-            }
+@Override
+public boolean onGenericMotionEvent(MotionEvent event) {
+    if (!editMode && profile != null) {
+        ExternalController controller = profile.getController(event.getDeviceId());
+        if (controller != null && controller.updateStateFromMotionEvent(event)) {
+            processJoystickInput(controller);
+            return true;
         }
-        return super.onGenericMotionEvent(event);
     }
+    return super.onGenericMotionEvent(event);
+}
 
     @Override
     public boolean onHoverEvent(MotionEvent event) {
