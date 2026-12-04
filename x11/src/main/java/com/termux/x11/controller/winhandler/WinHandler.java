@@ -328,12 +328,12 @@ return false; //  don’t consume the event, let X11 use it too
         return false;
     }
 
-    public byte getDInputMapperType() {
-        return dinputMapperType;
+    public byte getInputType() {
+        return inputType;
     }
 
-    public void setDInputMapperType(byte dinputMapperType) {
-        this.dinputMapperType = dinputMapperType;
+    public void setInputType(byte inputType) {
+        this.inputType = inputType;
     }
 
     public ExternalController getCurrentController() {
