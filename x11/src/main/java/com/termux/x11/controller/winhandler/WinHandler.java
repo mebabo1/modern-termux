@@ -25,11 +25,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 
 public class WinHandler {
-    private static final short SERVER_PORT = 7947;
-    private static final short CLIENT_PORT = 7946;
-    public static final byte FLAG_INPUT_TYPE_XINPUT = 0x04;
-    public static final byte FLAG_INPUT_TYPE_DINPUT = 0x08;
-    public static final byte DEFAULT_INPUT_TYPE = FLAG_INPUT_TYPE_XINPUT;
+    private static final short SERVER_PORT = 7949;
+    private static final short CLIENT_PORT = 7947;
+    public static final byte DINPUT_MAPPER_TYPE_STANDARD = 0;
+    public static final byte DINPUT_MAPPER_TYPE_XINPUT = 1;
     private DatagramSocket socket;
     private final ByteBuffer sendData = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN);
     private final ByteBuffer receiveData = ByteBuffer.allocate(64).order(ByteOrder.LITTLE_ENDIAN);
@@ -41,7 +40,7 @@ public class WinHandler {
     private ExternalController currentController;
     private final ArrayDeque<byte[]> gamepadStateQueue = new ArrayDeque<>();
     private InetAddress localhost;
-    private byte inputType = DEFAULT_INPUT_TYPE;
+    private byte dinputMapperType = DINPUT_MAPPER_TYPE_XINPUT;
     private final MainActivity activity;
     private final List<Integer> gamepadClients = new CopyOnWriteArrayList<>();
 
@@ -184,7 +183,7 @@ public boolean isControllerRegistered(int deviceId) {
 
                     if (enabled) {
                         sendData.putInt(!useVirtualGamepad ? currentController.getDeviceId() : profile.id);
-                        sendData.put(inputType);
+                        sendData.put(dinputMapperType);
                         byte[] bytes = (useVirtualGamepad ? profile.getName() : currentController.getName()).getBytes();
                         sendData.putInt(bytes.length);
                         sendData.put(bytes);
@@ -295,38 +294,6 @@ public boolean isControllerRegistered(int deviceId) {
         }
     }
 
-    public void sendGamepadState(ExternalController controller) {
-        if (controller == null || !initReceived || gamepadClients.isEmpty()) return;
-
-        final ControlsProfile profile = activity.getInputControlsView().getProfile();
-        final boolean useVirtualGamepad = profile != null && profile.isVirtualGamepad();
-        final boolean enabled = currentController != null || useVirtualGamepad;
-        final GamepadState targetState = controller.remappedState != null ? controller.remappedState : controller.state;
-
-        for (final int port : gamepadClients) {
-            addAction(() -> {
-                sendData.rewind();
-                sendData.put(RequestCodes.GET_GAMEPAD_STATE);
-                sendData.put((byte) (enabled ? 1 : 0));
-
-                if (enabled) {
-                    int deviceId = !useVirtualGamepad && currentController != null
-                            ? currentController.getDeviceId()
-                            : (profile != null ? profile.id : controller.getDeviceId());
-                    sendData.putInt(deviceId);
-
-                    if (useVirtualGamepad && profile != null) {
-                        profile.getGamepadState().writeTo(sendData);
-                    } else if (targetState != null) {
-                        targetState.writeTo(sendData);
-                    }
-                }
-
-                sendPacket(port);
-            });
-        }
-    }
-
     public boolean onGenericMotionEvent(MotionEvent event) {
         boolean handled = false;
         if (currentController != null && currentController.getDeviceId() == event.getDeviceId()) {
@@ -360,12 +327,12 @@ return false; //  don’t consume the event, let X11 use it too
         return false;
     }
 
-    public byte getInputType() {
-        return inputType;
+    public byte getDInputMapperType() {
+        return dinputMapperType;
     }
 
-    public void setInputType(byte inputType) {
-        this.inputType = inputType;
+    public void setDInputMapperType(byte dinputMapperType) {
+        this.dinputMapperType = dinputMapperType;
     }
 
     public ExternalController getCurrentController() {
