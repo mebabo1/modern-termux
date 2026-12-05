@@ -340,7 +340,7 @@ public class TermuxPluginUtils {
         if (preferences == null) return;
 
         // If user has disabled notifications for plugin commands, then just return
-        if (!preferences.arePluginErrorNotificationsEnabled(false) && !forceNotification)
+        if (!preferences.arePluginErrorNotificationsEnabled(true) && !forceNotification)
             return;
 
         logTag = DataUtils.getDefaultIfNull(logTag, LOG_TAG);
