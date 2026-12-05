@@ -333,6 +333,20 @@ public class InputControlsView extends View {
                     handleInputEvent(controllerBinding.getBinding(), false, values[i]);
             }
         }
+
+        processTrigger(controller, controller.state.triggerL, KeyEvent.KEYCODE_BUTTON_L2);
+        processTrigger(controller, controller.state.triggerR, KeyEvent.KEYCODE_BUTTON_R2);
+    }
+
+    private void processTrigger(ExternalController controller, float value, int keyCode) {
+        ExternalControllerBinding binding = controller.getControllerBinding(keyCode);
+        if (binding == null) return;
+
+        if (value > ControlElement.STICK_DEAD_ZONE) {
+            handleInputEvent(binding.getBinding(), true, value);
+        } else {
+            handleInputEvent(binding.getBinding(), false, 0f);
+        }
     }
 
 @Override
