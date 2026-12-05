@@ -29,12 +29,12 @@ public class GamepadState {
     public void writeTo(ByteBuffer buffer) {
         buffer.putShort(buttons);
         buffer.put(getPovHat());
-        buffer.putShort((short)(thumbLX * Short.MAX_VALUE));
-        buffer.putShort((short)(thumbLY * Short.MAX_VALUE));
-        buffer.putShort((short)(thumbRX * Short.MAX_VALUE));
-        buffer.putShort((short)(thumbRY * Short.MAX_VALUE));
-        buffer.put((byte)(triggerL * 255));
-        buffer.put((byte)(triggerR * 255));
+        buffer.putShort((short) (thumbLX * Short.MAX_VALUE));
+        buffer.putShort((short) (thumbLY * Short.MAX_VALUE));
+        buffer.putShort((short) (thumbRX * Short.MAX_VALUE));
+        buffer.putShort((short) (thumbRY * Short.MAX_VALUE));
+        buffer.put((byte) (Math.max(0.0f, Math.min(1.0f, triggerL)) * 255));
+        buffer.put((byte) (Math.max(0.0f, Math.min(1.0f, triggerR)) * 255));
     }
 
     public boolean isPressed(int buttonIdx) {
@@ -79,7 +79,7 @@ public class GamepadState {
     }
 
     public byte[] toByteArray(byte inputType) {
-        ByteBuffer buffer = ByteBuffer.allocate(11).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer buffer = ByteBuffer.allocate(13).order(ByteOrder.LITTLE_ENDIAN);
         writeTo(buffer);
         return buffer.array();
     }
