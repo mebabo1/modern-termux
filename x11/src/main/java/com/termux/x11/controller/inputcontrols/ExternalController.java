@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class ExternalController {
     public static final byte IDX_BUTTON_A = 0;
@@ -46,6 +47,11 @@ public class ExternalController {
     public void setId(String id) {
         this.id = id;
     }
+
+    public static final HashMap<Byte, Byte> buttonMappings = new HashMap<>();
+
+    private boolean triggerLPressedViaButton = false;
+    private boolean triggerRPressedViaButton = false;
 
     public int getDeviceId() {
         if (this.deviceId == -1) {
