@@ -150,6 +150,19 @@ public class ExternalController {
         state.setPressed(IDX_BUTTON_R2, rValue == 1.0f);
     }
 
+    private void processTriggerButton(MotionEvent event) {
+        float l = Math.max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE));
+        float r = Math.max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS));
+
+        l = Math.max(0.0f, Math.min(1.0f, l));
+        r = Math.max(0.0f, Math.min(1.0f, r));
+
+        state.triggerL = l;
+        state.triggerR = r;
+        state.setPressed(IDX_BUTTON_L2, l >= 0.99f);
+        state.setPressed(IDX_BUTTON_R2, r >= 0.99f);
+    }
+
     public boolean updateStateFromMotionEvent(MotionEvent event) {
         if (isJoystickDevice(event)) {
             processTriggerButton(event);
