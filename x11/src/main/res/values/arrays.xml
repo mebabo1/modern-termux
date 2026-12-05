@@ -74,23 +74,9 @@
         <item>3840x2160</item>
         <item>7680x4320</item>
     </string-array>
-    <string-array name="displayFilteringVariantsEntries">
-        <item>Çift doğrusal (Bilinear - Yumuşak)</item>
-        <item>En yakın komşu (Nearest - Keskin)</item>
-    </string-array>
     <string-array name="displayFilteringVariants">
         <item>bilinear</item>
         <item>nearest</item>
-    </string-array>
-    <string-array name="userActionsEntries">
-        <item>İşlem yok</item>
-        <item>Ekran klavyesini aç/kapat</item>
-        <item>Ek tuş çubuğunu aç/kapat</item>
-        <item>Tercihleri aç</item>
-        <item>İşaretçi ve klavye yakalamasını bırak</item>
-        <item>Tam ekranı aç/kapat</item>
-        <item>Etkinliği yeniden başlat</item>
-        <item>Çıkış</item>
     </string-array>
     <string-array name="userActionsValues">
         <item>no action</item>
@@ -126,25 +112,12 @@
         <item>@array/userActionsValues</item>
         <item>send media action</item>
     </string-array>
-    <string-array name="forceOrientationVariantsEntries">
-        <item>Otomatik</item>
-        <item>Dikey (Portre)</item>
-        <item>Yatay (Manzara)</item>
-        <item>Ters dikey</item>
-        <item>Ters yatay</item>
-    </string-array>
     <string-array name="forceOrientationVariants">
         <item>auto</item>
         <item>portrait</item>
         <item>landscape</item>
         <item>reverse portrait</item>
         <item>reverse landscape</item>
-    </string-array>
-    <string-array name="ekbarPositionEntries">
-        <item>Üst</item>
-        <item>Alt</item>
-        <item>Sol</item>
-        <item>Sağ</item>
     </string-array>
     <string-array name="ekbarPositionValues">
         <item>top</item>
