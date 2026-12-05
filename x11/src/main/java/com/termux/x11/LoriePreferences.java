@@ -320,9 +320,9 @@ public class LoriePreferences extends AppCompatActivity implements PreferenceFra
             setVisible("stylusIsMouse", stylusAvailable);
             setVisible("stylusButtonContactModifierMode", stylusAvailable);
 
-            setNoActionOptionText(findPreference("volumeDownAction"), "Android ses kontrolü");
-            setNoActionOptionText(findPreference("volumeUpAction"), "Android ses kontrolü");
-            setNoActionOptionText(findPreference("mediaKeysAction"), "Android medya kontrolü");
+            setNoActionOptionText(findPreference("volumeDownAction"), "android volume control");
+            setNoActionOptionText(findPreference("volumeUpAction"), "android volume control");
+            setNoActionOptionText(findPreference("mediaKeysAction"), "android media control");
         }
 
         private void setSummary(CharSequence key, int disabled) {
