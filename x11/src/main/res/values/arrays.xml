@@ -29,11 +29,11 @@
         <item>system</item>
     </string-array>
     <string-array name="transformCapturedPointerEntries">
-        <item>Hayır</item>
-        <item>Saat yönünde</item>
-        <item>Saat yönünün tersine</item>
-        <item>Baş aşağı (Ters)</item>
-        <item>Otomatik (dokunmatik yüzey için)</item>
+        <item>No</item>
+        <item>Clockwise</item>
+        <item>Counter clockwise</item>
+        <item>Upside down</item>
+        <item>Automatic (for touchpad)</item>
     </string-array>
     <string-array name="transformCapturedPointerValues">
         <item>no</item>
