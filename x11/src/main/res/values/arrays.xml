@@ -88,25 +88,13 @@
         <item>restart activity</item>
         <item>exit</item>
     </string-array>
-    <string-array name="userActionsVolumeDownEntries">
-        <item>@array/userActionsEntries</item>
-        <item>Ses kısma tuşunu gönder</item>
-    </string-array>
     <string-array name="userActionsVolumeDownValues">
         <item>@array/userActionsValues</item>
         <item>send volume down</item>
     </string-array>
-    <string-array name="userActionsVolumeUpEntries">
-        <item>@array/userActionsEntries</item>
-        <item>Ses açma tuşunu gönder</item>
-    </string-array>
     <string-array name="userActionsVolumeUpValues">
         <item>@array/userActionsValues</item>
         <item>send volume up</item>
-    </string-array>
-    <string-array name="userActionsMediaKeyEntries">
-        <item>@array/userActionsEntries</item>
-        <item>Medya eylemini gönder</item>
     </string-array>
     <string-array name="userActionsMediaKeyValues">
         <item>@array/userActionsValues</item>
