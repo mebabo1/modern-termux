@@ -142,15 +142,6 @@ public class ExternalController {
     }
 
     private void processTriggerButton(MotionEvent event) {
-        float lValue = Math.max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE));
-        float rValue = Math.max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS));
-        state.triggerL = l;
-        state.triggerR = r;
-        state.setPressed(IDX_BUTTON_L2, lValue == 1.0f);
-        state.setPressed(IDX_BUTTON_R2, rValue == 1.0f);
-    }
-
-    private void processTriggerButton(MotionEvent event) {
         float l = Math.max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE));
         float r = Math.max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS));
 
