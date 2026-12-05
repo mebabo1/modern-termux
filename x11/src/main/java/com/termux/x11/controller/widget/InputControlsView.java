@@ -479,23 +479,45 @@ public boolean onGenericMotionEvent(MotionEvent event) {
             WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
             GamepadState state = profile.getGamepadState();
             int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
+            boolean stateChanged = false;
+
             if (buttonIdx <= 11) {
                 state.setPressed(buttonIdx, isActionDown);
-//                if (winHandler != null) winHandler.saveGamepadState(state);
+                stateChanged = true;
+
+                if (buttonIdx == ExternalController.IDX_BUTTON_L2) {
+                    float value = isActionDown ? (offset != 0 ? Math.abs(offset) : 1.0f) : 0f;
+                    stateChanged |= Float.compare(state.triggerL, value) != 0;
+                    state.triggerL = value;
+                } else if (buttonIdx == ExternalController.IDX_BUTTON_R2) {
+                    float value = isActionDown ? (offset != 0 ? Math.abs(offset) : 1.0f) : 0f;
+                    stateChanged |= Float.compare(state.triggerR, value) != 0;
+                    state.triggerR = value;
+                }
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
-                state.thumbLY = isActionDown ? offset : 0;
+                float value = isActionDown ? offset : 0;
+                stateChanged = Float.compare(state.thumbLY, value) != 0;
+                state.thumbLY = value;
             } else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
-                state.thumbLX = isActionDown ? offset : 0;
+                float value = isActionDown ? offset : 0;
+                stateChanged = Float.compare(state.thumbLX, value) != 0;
+                state.thumbLX = value;
             } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_UP || binding == Binding.GAMEPAD_RIGHT_THUMB_DOWN) {
-                state.thumbRY = isActionDown ? offset : 0;
+                float value = isActionDown ? offset : 0;
+                stateChanged = Float.compare(state.thumbRY, value) != 0;
+                state.thumbRY = value;
             } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_LEFT || binding == Binding.GAMEPAD_RIGHT_THUMB_RIGHT) {
-                state.thumbRX = isActionDown ? offset : 0;
+                float value = isActionDown ? offset : 0;
+                stateChanged = Float.compare(state.thumbRX, value) != 0;
+                state.thumbRX = value;
             } else if (binding == Binding.GAMEPAD_DPAD_UP || binding == Binding.GAMEPAD_DPAD_RIGHT ||
                 binding == Binding.GAMEPAD_DPAD_DOWN || binding == Binding.GAMEPAD_DPAD_LEFT) {
-                state.dpad[binding.ordinal() - Binding.GAMEPAD_DPAD_UP.ordinal()] = isActionDown;
+                int dpadIdx = binding.ordinal() - Binding.GAMEPAD_DPAD_UP.ordinal();
+                stateChanged = state.dpad[dpadIdx] != isActionDown;
+                state.dpad[dpadIdx] = isActionDown;
             }
 
-            if (winHandler != null) {
+            if (winHandler != null && stateChanged) {
                 if (profile != null && profile.isVirtualGamepad()) {
                     ExternalController controller = winHandler.getCurrentController();
                     if (controller != null) {
