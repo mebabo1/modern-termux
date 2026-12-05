@@ -303,7 +303,7 @@ public class TermuxCrashUtils implements CrashHandler.CrashHandlerClient {
         if (preferences == null) return;
 
         // If user has disabled notifications for crashes
-        if (!preferences.areCrashReportNotificationsEnabled(false) && !forceNotification)
+        if (!preferences.areCrashReportNotificationsEnabled(true) && !forceNotification)
             return;
 
         logTag = DataUtils.getDefaultIfNull(logTag, LOG_TAG);
