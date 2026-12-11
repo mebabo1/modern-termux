@@ -302,7 +302,6 @@ public class LorieView extends FrameLayout implements InputStub {
             return requestCursorUpdates(cursorUpdateMode);
         }
     };
-    private final SurfaceHolder.Callback mSurfaceCallback = new SurfaceHolder.Callback() {
     @SuppressLint({"MissingSuperCall", "ViewConstructor"})
     private static class HoleSurfaceView extends SurfaceView {
         private final Rect hole = new Rect();
