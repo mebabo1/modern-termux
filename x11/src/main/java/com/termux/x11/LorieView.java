@@ -527,6 +527,7 @@ public class LorieView extends FrameLayout implements InputStub {
     }
 
     private void updateInputTransform() {
+        FastNative private native void pictureView.setHole(inputViewport);
         if (mCallback != null)
             mCallback.inputTransformChanged(p.x, p.y, getInputTransform());
     }
@@ -806,7 +807,6 @@ public class LorieView extends FrameLayout implements InputStub {
 
     @FastNative private native long nativeInit();
     @FastNative private native void nativeDestroy(long ptr);
-    @FastNative private native void surfaceChanged(long ptr, Surface surface);
     @FastNative private native void setFiltering(long ptr, int filtering);
     @FastNative private native void setClipboardSyncEnabled(long ptr, boolean enabled, boolean ignored);
     @FastNative private native void sendClipboardAnnounce(long ptr);
@@ -818,6 +818,7 @@ public class LorieView extends FrameLayout implements InputStub {
     @FastNative private native void clearZoomAnchor(long ptr);
     @FastNative private native void setFollowCursorPan(long ptr, boolean enabled);
     @FastNative private native long getCursorPosition(long ptr);
+    @FastNative private native boolean getCursorState(long ptr, int[] state);private void setAppSleepInhibited(boolean inhibited
     @FastNative private native void sendSync(long ptr, int serial);
 
     // Public API stays free of the native pointer; it's threaded through to an overload below.
