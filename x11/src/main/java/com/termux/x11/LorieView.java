@@ -5,12 +5,16 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.PointF;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Region;
 import android.graphics.drawable.ColorDrawable;
 import android.opengl.GLES20;
 import android.os.Build;
@@ -22,11 +26,13 @@ import android.text.InputType;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.util.Rational;
+import android.view.Choreographer;
 import android.view.KeyEvent;
 import android.view.Display;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.CursorAnchorInfo;
@@ -37,6 +43,8 @@ import android.view.inputmethod.SurroundingText;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import android.widget.FrameLayout;
+
 import androidx.core.math.MathUtils;
 
 import com.termux.x11.input.InputStub;
@@ -52,7 +60,7 @@ import dalvik.annotation.optimization.FastNative;
 
 @Keep @SuppressLint("WrongConstant")
 @SuppressWarnings("deprecation")
-public class LorieView extends SurfaceView implements InputStub {
+public class LorieView extends FrameLayout implements InputStub {
     private float rendererZoom = 100f;
     private static final Rect NO_INSETS = new Rect();
 
@@ -295,10 +303,59 @@ public class LorieView extends SurfaceView implements InputStub {
         }
     };
     private final SurfaceHolder.Callback mSurfaceCallback = new SurfaceHolder.Callback() {
+    @SuppressLint({"MissingSuperCall", "ViewConstructor"})
+    private static class HoleSurfaceView extends SurfaceView {
+        private final Rect hole = new Rect();
+        private final int[] location = new int[2];
+
+        HoleSurfaceView(Context context) { super(context); }
+
+        void setHole(Rect rect) {
+            if (hole.equals(rect))
+                return;
+
+            hole.set(rect);
+            invalidate();
+        }
+
+        private void punchHole(Canvas canvas) {
+            if (hole.isEmpty())
+                return;
+
+            canvas.save();
+            canvas.clipRect(hole);
+            canvas.drawColor(0, PorterDuff.Mode.CLEAR);
+            canvas.restore();
+        }
+
+        @Override public void draw(Canvas canvas) { punchHole(canvas); }
+        @Override protected void dispatchDraw(Canvas canvas) { punchHole(canvas); }
+
+        @Override
+        public boolean gatherTransparentRegion(Region region) {
+            if (region != null && !hole.isEmpty()) {
+                getLocationInWindow(location);
+                region.op(location[0] + hole.left, location[1] + hole.top, location[0] + hole.right, location[1] + hole.bottom, Region.Op.UNION);
+            }
+            return true;
+        }
+    }
+
+    private final HoleSurfaceView pictureView = new HoleSurfaceView(getContext());
+    private final HoleSurfaceView cursorView = new HoleSurfaceView(getContext());
+    private final int[] cursorState = new int[6];
+    private final Choreographer.FrameCallback cursorPlacer = new Choreographer.FrameCallback() {
+        @Override public void doFrame(long frameTimeNanos) {
+            placeCursor();
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+    };
+
+    private final SurfaceHolder.Callback mSurfaceCallback = new SurfaceHolder.Callback() {
         @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {}
 
         @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
-            LorieView.this.surfaceChanged(mNativeContext, holder.getSurface());
+            activity.windowChanged(holder.getSurface());
             width = getMeasuredWidth();
             height = getMeasuredHeight();
 
@@ -307,14 +364,30 @@ public class LorieView extends SurfaceView implements InputStub {
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-            LorieView.this.surfaceChanged(mNativeContext, null);
+            activity.windowChanged(null);
+        }
+    };
+    private final SurfaceHolder.Callback mCursorSurfaceCallback = new SurfaceHolder.Callback() {
+        @Override public void surfaceCreated(@NonNull SurfaceHolder holder) {}
+
+        @Override public void surfaceChanged(@NonNull SurfaceHolder holder, int f, int width, int height) {
+            activity.cursorWindowChanged(holder.getSurface());
+        }
+
+        @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+            activity.cursorWindowChanged(null);
         }
     };
 
     public LorieView(Context context, AttributeSet attrs) { super(context, attrs); }
 
     {
-        getHolder().addCallback(mSurfaceCallback);
+        pictureView.getHolder().addCallback(mSurfaceCallback);
+        cursorView.getHolder().addCallback(mCursorSurfaceCallback);
+        cursorView.getHolder().setFormat(PixelFormat.TRANSLUCENT);
+        cursorView.setZOrderMediaOverlay(true);
+        addView(pictureView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        addView(cursorView, new LayoutParams(32, 32));
         clipboard = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         mNativeContext = nativeInit();
 
@@ -332,8 +405,15 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        Choreographer.getInstance().postFrameCallback(cursorPlacer);
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        Choreographer.getInstance().removeFrameCallback(cursorPlacer);
         nativeDestroy(mNativeContext);
         mNativeContext = 0;
     }
