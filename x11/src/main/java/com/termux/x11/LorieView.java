@@ -427,6 +427,32 @@ public class LorieView extends FrameLayout implements InputStub {
         updateViewport();
     }
 
+    /** Hands the surface over to the X server that has missed it. */
+    void sendSurface() {
+        Surface surface = pictureView.getHolder().getSurface();
+        Surface cursorSurface = cursorView.getHolder().getSurface();
+        activity.windowChanged(surface != null && surface.isValid() ? surface : null);
+        activity.cursorWindowChanged(cursorSurface != null && cursorSurface.isValid() ? cursorSurface : null);
+        updateViewport();
+    }
+
+    private void placeCursor() {
+        if (mNativeContext == 0 || inputSourceWidth <= 0.f || inputSourceHeight <= 0.f || !getCursorState(mNativeContext, cursorState))
+            return;
+
+        float scaleX = inputViewport.width() / inputSourceWidth, scaleY = inputViewport.height() / inputSourceHeight;
+        int w = Math.max(32, (Math.round(cursorState[4] * scaleX) + 31) / 32 * 32);
+        int h = Math.max(32, (Math.round(cursorState[5] * scaleY) + 31) / 32 * 32);
+        ViewGroup.LayoutParams params = cursorView.getLayoutParams();
+        if (params.width != w || params.height != h) {
+            params.width = w;
+            params.height = h;
+            cursorView.setLayoutParams(params);
+        }
+        cursorView.setTranslationX(Math.round(inputViewport.left + (cursorState[0] - cursorState[2] - inputSourceLeft) * scaleX));
+        cursorView.setTranslationY(Math.round(inputViewport.top + (cursorState[1] - cursorState[3] - inputSourceTop) * scaleY));
+    }
+
     /** Shows or hides the soft keyboard for this view, the same way focusing an editable field would. */
     public void setKeyboardVisible(boolean visible) {
         if (visible) {
