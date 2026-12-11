@@ -275,12 +275,20 @@ final class TermuxInstaller {
     }
 
     public static void ensureTermuxClipboardFilesExist(Context context) {
+        ensureTermuxClipboardFilesExist(context, TERMUX_PREFIX_DIR);
+    }
+
+    static void ensureTermuxClipboardFilesExist(Context context, File prefixDir) {
         try {
+            if (prefixDir == null) return;
+            File binDir = new File(prefixDir, "bin");
+            if (!binDir.exists() || !binDir.isDirectory()) return;
+
             if (context != null && context.getApplicationInfo() != null &&
                     context.getApplicationInfo().nativeLibraryDir != null) {
                 File nativeBinary = new File(context.getApplicationInfo().nativeLibraryDir, "libtermux-clipboard-api.so");
                 if (nativeBinary.exists()) {
-                    File libexecDir = new File(TERMUX_PREFIX_DIR, "libexec");
+                    File libexecDir = new File(prefixDir, "libexec");
                     if (!libexecDir.exists()) {
                         //noinspection ResultOfMethodCallIgnored
                         libexecDir.mkdirs();
@@ -292,13 +300,16 @@ final class TermuxInstaller {
                 }
             }
 
-            File binDir = TermuxConstants.TERMUX_BIN_PREFIX_DIR;
-            if (!binDir.exists() || !binDir.isDirectory()) return;
-
             writeManagedClipboardScript(binDir, "termux-clipboard-get", getTermuxClipboardGetScriptContent());
             writeManagedClipboardScript(binDir, "termux-clipboard-set", getTermuxClipboardSetScriptContent());
         } catch (Exception ignored) {
         }
+    }
+
+    static boolean shouldInstallBootstrap(File prefixDir, boolean prefixDirectoryEmpty) {
+        if (prefixDirectoryEmpty || prefixDir == null) return true;
+        File binDir = new File(prefixDir, "bin");
+        return !binDir.exists() || !binDir.isDirectory();
     }
 
     static String getTermuxX11ScriptContent() {
@@ -402,6 +413,68 @@ final class TermuxInstaller {
             "exit 1\n";
     }
 
+    static String getTermuxX11EnvScriptContent() {
+        return "#!/data/data/com.termux/files/usr/bin/bash\n" +
+            "# Modern Termux: X11 GPU Donanım Hızlandırma Ortam Sarmalayıcısı\n" +
+            "HW_ACCEL_FLAG=\"/data/data/com.termux/files/usr/tmp/.lorie_hwaccel\"\n" +
+            "USE_GPU=1\n" +
+            "if [ -f \"$HW_ACCEL_FLAG\" ] && [ \"$(cat \"$HW_ACCEL_FLAG\" 2>/dev/null)\" = \"0\" ]; then\n" +
+            "  USE_GPU=0\n" +
+            "fi\n\n" +
+            "if [ \"$USE_GPU\" = \"1\" ] && [ -e /system/lib64/libvulkan.so ]; then\n" +
+            "  export GALLIUM_DRIVER=zink\n" +
+            "  export MESA_LOADER_DRIVER_OVERRIDE=zink\n" +
+            "  export LIBGL_ALWAYS_SOFTWARE=0\n" +
+            "  export LIBGL_DRI3_ENABLE=1\n" +
+            "  export TERMUX_X11_AHB_DRI3=1\n" +
+            "  if [ -e /dev/kgsl-3d0 ] && [ -f /data/data/com.termux/files/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json ]; then\n" +
+            "    export VK_ICD_FILENAMES=/data/data/com.termux/files/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json\n" +
+            "  fi\n" +
+            "else\n" +
+            "  export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe\n" +
+            "  export LIBGL_ALWAYS_SOFTWARE=1\n" +
+            "  unset TERMUX_X11_AHB_DRI3\n" +
+            "fi\n\n" +
+            "if [ $# -gt 0 ]; then\n" +
+            "  exec \"$@\"\n" +
+            "fi\n";
+    }
+
+    static String getModernTermuxX11ProfileContent() {
+        return "# Modern Termux: Otomatik X11 GPU Donanım Hızlandırma Enjeksiyonu\n" +
+            "HW_ACCEL_FLAG=\"/data/data/com.termux/files/usr/tmp/.lorie_hwaccel\"\n" +
+            "if [ -n \"$DISPLAY\" ] || [ -S /data/data/com.termux/files/usr/tmp/.X11-unix/X0 ]; then\n" +
+            "  USE_GPU=1\n" +
+            "  if [ -f \"$HW_ACCEL_FLAG\" ] && [ \"$(cat \"$HW_ACCEL_FLAG\" 2>/dev/null)\" = \"0\" ]; then\n" +
+            "    USE_GPU=0\n" +
+            "  fi\n" +
+            "  if [ \"$USE_GPU\" = \"1\" ] && [ -e /system/lib64/libvulkan.so ]; then\n" +
+            "    export GALLIUM_DRIVER=zink\n" +
+            "    export MESA_LOADER_DRIVER_OVERRIDE=zink\n" +
+            "    export LIBGL_ALWAYS_SOFTWARE=0\n" +
+            "    export LIBGL_DRI3_ENABLE=1\n" +
+            "    export TERMUX_X11_AHB_DRI3=1\n" +
+            "    if [ -e /dev/kgsl-3d0 ] && [ -f /data/data/com.termux/files/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json ]; then\n" +
+            "      export VK_ICD_FILENAMES=/data/data/com.termux/files/usr/share/vulkan/icd.d/freedreno_icd.aarch64.json\n" +
+            "    fi\n" +
+            "  fi\n" +
+            "fi\n";
+    }
+
+    static void ensureHardwareAccelFlagSeeded(File flagFile) {
+        if (flagFile == null || flagFile.exists()) return;
+        try {
+            File parent = flagFile.getParentFile();
+            if (parent != null && !parent.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                parent.mkdirs();
+            }
+            try (FileOutputStream fos = new FileOutputStream(flagFile)) {
+                fos.write("1\n".getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception ignored) {}
+    }
+
     static void ensureTermuxX11FilesExist(Context context) {
         try {
             File binDir = TermuxConstants.TERMUX_BIN_PREFIX_DIR;
@@ -420,6 +493,27 @@ final class TermuxInstaller {
             }
             //noinspection OctalInteger
             Os.chmod(x11PrefScript.getAbsolutePath(), 0700);
+
+            File x11EnvScript = new File(binDir, "termux-x11-env");
+            try (FileOutputStream outStream = new FileOutputStream(x11EnvScript)) {
+                outStream.write(getTermuxX11EnvScriptContent().getBytes(StandardCharsets.UTF_8));
+            }
+            //noinspection OctalInteger
+            Os.chmod(x11EnvScript.getAbsolutePath(), 0700);
+
+            File profileDir = new File(TERMUX_PREFIX_DIR, "etc/profile.d");
+            if (!profileDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                profileDir.mkdirs();
+            }
+            File x11ProfileScript = new File(profileDir, "modern-termux-x11-env.sh");
+            try (FileOutputStream outStream = new FileOutputStream(x11ProfileScript)) {
+                outStream.write(getModernTermuxX11ProfileContent().getBytes(StandardCharsets.UTF_8));
+            }
+            //noinspection OctalInteger
+            Os.chmod(x11ProfileScript.getAbsolutePath(), 0644);
+
+            ensureHardwareAccelFlagSeeded(new File(TERMUX_PREFIX_DIR, "tmp/.lorie_hwaccel"));
 
             if (context != null && context.getApplicationInfo() != null) {
                 File libexecDir = new File(TERMUX_PREFIX_DIR, "libexec/termux-x11");
@@ -527,8 +621,8 @@ final class TermuxInstaller {
 
         // If prefix directory exists, even if its a symlink to a valid directory and symlink is not broken/dangling
         if (FileUtils.directoryFileExists(TERMUX_PREFIX_DIR_PATH, true)) {
-            if (TermuxFileUtils.isTermuxPrefixDirectoryEmpty()) {
-                Logger.logInfo(LOG_TAG, "The termux prefix directory \"" + TERMUX_PREFIX_DIR_PATH + "\" exists but is empty or only contains specific unimportant files.");
+            if (shouldInstallBootstrap(TERMUX_PREFIX_DIR, TermuxFileUtils.isTermuxPrefixDirectoryEmpty())) {
+                Logger.logInfo(LOG_TAG, "The termux prefix directory \"" + TERMUX_PREFIX_DIR_PATH + "\" is empty, only contains ignored files, or is missing bin/.");
             } else {
                 TermuxAppSharedPreferences preferences = TermuxAppSharedPreferences.build(activity);
                 SharedPreferences sharedPreferences = preferences != null ? preferences.getSharedPreferences() : null;
