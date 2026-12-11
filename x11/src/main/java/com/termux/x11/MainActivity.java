@@ -1,5 +1,6 @@
 package com.termux.x11;
 
+import static android.Manifest.permission.WRITE_SECURE_SETTINGS;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.os.Build.VERSION.SDK_INT;
 import static android.view.KeyEvent.*;
@@ -27,9 +28,7 @@ import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.ParcelFileDescriptor;
-import android.os.RemoteException;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
@@ -44,7 +43,6 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.OrientationEventListener;
 import android.view.PointerIcon;
-import android.view.Surface;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -74,12 +72,14 @@ import com.termux.x11.input.InputEventSender;
 import com.termux.x11.input.InputStub;
 import com.termux.x11.input.TouchInputHandler;
 import com.termux.x11.utils.ImeHeightProvider;
+import com.termux.x11.utils.KeyInterceptor;
 import com.termux.x11.utils.TermuxX11ExtraKeys;
 import com.termux.x11.utils.X11ToolbarViewPager;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String ACTION_STOP = "com.termux.x11.ACTION_STOP";
     public static final String ACTION_CUSTOM = "com.termux.x11.ACTION_CUSTOM";
 
-    public static Handler handler = new Handler(Looper.getMainLooper());
+    public static Handler handler = new Handler();
     private final Runnable connectRetry = this::tryConnect;
     FrameLayout frm;
     TouchInputHandler mInputHandler;
@@ -102,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean showIMEWhileExternalConnected = true;
     private boolean externalKeyboardConnected = false;
     private View.OnKeyListener mLorieKeyListener;
+    private boolean filterOutWinKey = false;
     boolean useTermuxEKBarBehaviour = false;
     private boolean isInPictureInPictureMode = false;
     /** The display the system letterboxed us on instead of rotating, {@code null} until it does. */
@@ -110,7 +111,6 @@ public class MainActivity extends AppCompatActivity {
     private boolean x11SleepInhibited = false;
     private final Runnable screenIdleTimeoutCheck = this::checkScreenIdleTimeout;
     @Keep private long lastServerHeartbeat; // Kept for JNI activity.cpp compatibility
-    private boolean surfacePending;
     /** Aspect ratios outside of the range the device is configured with are rejected by the system. */
     private static final float MIN_PIP_ASPECT_RATIO = getSystemDimenFloat("config_pictureInPictureMinAspectRatio", 1.f / 2.39f);
     private static final float MAX_PIP_ASPECT_RATIO = getSystemDimenFloat("config_pictureInPictureMaxAspectRatio", 2.39f);
@@ -241,6 +241,44 @@ public class MainActivity extends AppCompatActivity {
                 return a;
         }
         return null;
+    }
+
+    private final Set<Integer> pressedKeys = new LinkedHashSet<>();
+
+    public void markKeyPressed(int keyCode) {
+        pressedKeys.add(keyCode);
+    }
+
+    public void markKeyReleased(int keyCode) {
+        pressedKeys.remove(keyCode);
+    }
+
+    /** The window that considers the given key code held down, if any. */
+    public static MainActivity getInstanceWithPressedKey(int keyCode) {
+        for (WeakReference<MainActivity> ref : instances.values()) {
+            MainActivity a = ref.get();
+            if (a != null && a.pressedKeys.contains(keyCode))
+                return a;
+        }
+        return null;
+    }
+
+    /** Whether any window still has a key held down. */
+    public static boolean anyInstanceHasPressedKeys() {
+        for (WeakReference<MainActivity> ref : instances.values()) {
+            MainActivity a = ref.get();
+            if (a != null && !a.pressedKeys.isEmpty())
+                return true;
+        }
+        return false;
+    }
+
+    public static void clearAllPressedKeys() {
+        for (WeakReference<MainActivity> ref : instances.values()) {
+            MainActivity a = ref.get();
+            if (a != null)
+                a.pressedKeys.clear();
+        }
     }
 
     /** Unwraps the {@link MainActivity} a view's {@link Context} was inflated with, if any. */
@@ -684,43 +722,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** The X server draws into the surface itself. */
-    void windowChanged(Surface surface) {
-        if (service == null) {
-            surfacePending = true;
-            return;
-        }
-
-        try {
-            service.windowChanged(surface);
-            surfacePending = false;
-        } catch (RemoteException e) {
-            surfacePending = true;
-            Log.e("MainActivity", "Failed to hand the surface over to the X server", e);
-        }
-    }
-
-    void cursorWindowChanged(Surface surface) {
-        if (service == null) {
-            surfacePending = true;
-            return;
-        }
-
-        try {
-            service.cursorWindowChanged(surface);
-        } catch (RemoteException e) {
-            surfacePending = true;
-            Log.e("MainActivity", "Failed to hand the cursor surface over to the X server", e);
-        }
-    }
-
-    @Keep
-    void onServerHeartbeat(long timestamp) {
-        lastServerHeartbeat = timestamp;
-        if (surfacePending && service != null && getLorieView().connected())
-            getLorieView().sendSurface();
-    }
-
     void disconnectService() {
         service = null;
 
@@ -745,10 +746,9 @@ public class MainActivity extends AppCompatActivity {
             if (fd != null) {
                 Log.v("MainActivity", "Extracting X connection socket.");
                 getLorieView().connect(fd.detachFd());
-                clientConnectedStateChanged();
-                getLorieView().sendSurface();
                 finishStartupDraw();
                 getLorieView().triggerCallback();
+                clientConnectedStateChanged();
                 getLorieView().reloadPreferences(prefs);
             } else
                 scheduleConnect();
@@ -795,6 +795,12 @@ public class MainActivity extends AppCompatActivity {
         setTerminalToolbarView();
 
         lorieView.triggerCallback();
+
+        filterOutWinKey = prefs.filterOutWinkey.get();
+        if (prefs.enableAccessibilityServiceAutomatically.get())
+            KeyInterceptor.launch(this);
+        else if (checkSelfPermission(WRITE_SECURE_SETTINGS) == PERMISSION_GRANTED)
+            KeyInterceptor.shutdown(true);
 
         useTermuxEKBarBehaviour = prefs.useTermuxEKBarBehaviour.get();
         showIMEWhileExternalConnected = prefs.showIMEWhileExternalConnected.get();
@@ -982,6 +988,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public boolean handleKey(KeyEvent e) {
+        if (filterOutWinKey && (e.getKeyCode() == KEYCODE_META_LEFT || e.getKeyCode() == KEYCODE_META_RIGHT || e.isMetaPressed()))
+            return false;
         return mLorieKeyListener.onKey(getLorieView(), e.getKeyCode(), e);
     }
 
@@ -1005,9 +1013,11 @@ public class MainActivity extends AppCompatActivity {
         setTerminalToolbarView();
     }
 
+    @SuppressLint("WrongConstant")
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        KeyInterceptor.recheck();
 
         // The system bars come back when the window loses focus.
         if (hasFocus && !redirected) {
@@ -1261,8 +1271,6 @@ public class MainActivity extends AppCompatActivity {
             if (!connected) {
                 x11SleepInhibited = false;
                 setCapturingEnabled(false);
-            } else if (mExtraKeys != null) {
-                mExtraKeys.unsetSpecialKeys();
             }
 
             // A picture-in-picture window has nothing to show without a client, and there is no way
@@ -1296,6 +1304,14 @@ public class MainActivity extends AppCompatActivity {
     public void setCapturingEnabled(boolean enabled) {
         if (mInputHandler != null)
             mInputHandler.setCapturingEnabled(enabled);
+    }
+
+    public boolean shouldInterceptKeys() {
+        View textInput = findViewById(R.id.terminal_toolbar_text_input);
+        if (mInputHandler == null || !hasWindowFocus() || (textInput != null && textInput.isFocused()))
+            return false;
+
+        return mInputHandler.shouldInterceptKeys();
     }
 
     public void setExternalKeyboardConnected(boolean connected) {
