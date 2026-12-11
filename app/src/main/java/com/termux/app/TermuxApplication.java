@@ -6,6 +6,7 @@ import android.content.Context;
 import com.termux.BuildConfig;
 import com.termux.api.util.ResultReturner;
 import com.termux.shared.errors.Error;
+import com.termux.shared.file.FileUtils;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.termux.TermuxBootstrap;
 import com.termux.shared.termux.TermuxConstants;
@@ -75,9 +76,11 @@ public class TermuxApplication extends LorieApp {
 
         if (isTermuxFilesDirectoryAccessible) {
             TermuxShellEnvironment.writeEnvironmentToFile(this);
-            TermuxInstaller.ensureTermuxX11FilesExist(this);
-            TermuxInstaller.ensureTermuxMotdRefreshScriptExists();
-            TermuxInstaller.ensureTermuxClipboardFilesExist(this);
+            if (FileUtils.directoryFileExists(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, true)) {
+                TermuxInstaller.ensureTermuxX11FilesExist(this);
+                TermuxInstaller.ensureTermuxMotdRefreshScriptExists();
+                TermuxInstaller.ensureTermuxClipboardFilesExist(this);
+            }
         }
     }
 
